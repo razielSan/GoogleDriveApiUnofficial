@@ -1,0 +1,114 @@
+from typing import List
+from dataclasses import dataclass
+from enum import Enum
+
+
+from google_drive.presentation.event import FolderActionId
+
+
+class ScenarioId(str, Enum):
+    FIND_FOLDER = "find folder"
+    EXIT = "exit"
+
+
+@dataclass
+class ScenarioSelect:
+    MESSAGE: str
+    COLOR: str
+    CHOICES: List[str]
+    POINTER: str
+    SEPARATOR: str
+
+
+@dataclass
+class ScenarioEnter:
+    MESSAGE: str
+    COLOR: str
+    CANCEL: str
+    SUCCESS: str
+    SEPARATOR: str
+    CONFIRMATION_ACTION: str
+
+
+@dataclass
+class ScenarioEnterCT:
+    MESSAGE: str
+    COLOR: str
+    CANCEL: str
+    SUCCESS: str
+    SEPARATOR: str
+    CONFIRMATION_ACTION: str
+    CONFIRMATION_TRANSITION: str
+
+
+@dataclass
+class ScenarioFindFolder:
+    ENTER_FOLDER_MESSAGE: str
+    SELECT_FOLDER_MESSAGE: str
+    NOT_FOUND_FOLDER_MESSAGE: str
+    CHOICES: List[str]
+    COLOR: str
+    SEPARATOR: str
+    POINTER: str
+
+
+find_folder_scenario = ScenarioFindFolder(
+    ENTER_FOLDER_MESSAGE="Folder Search\n\nEnter the folder name",
+    SELECT_FOLDER_MESSAGE="Select a folder",
+    NOT_FOUND_FOLDER_MESSAGE="Folder {name}: was not found",
+    CHOICES=[
+        FolderActionId.MAIN.value,
+        ScenarioId.EXIT.value,
+    ],
+    COLOR="#FFFFFF",
+    SEPARATOR="-" * 10,
+    POINTER=">",
+)
+
+
+main_scenario = ScenarioSelect(
+    MESSAGE="Select an action",
+    CHOICES=[
+        ScenarioId.FIND_FOLDER.value,
+        ScenarioId.EXIT.value,
+    ],
+    POINTER=">",
+    SEPARATOR="-" * 10,
+    COLOR="#FFFFFF",
+)
+
+
+create_folder_scenario = ScenarioEnterCT(
+    MESSAGE="Create Folder\n\nEnter the folder name",
+    COLOR="#FFFFFF",
+    CONFIRMATION_ACTION="A folder will be created - {name}\n\nContinue?",
+    CONFIRMATION_TRANSITION="Go to the created folder?",
+    CANCEL="folder creation canceled",
+    SUCCESS="the folder was successfully created",
+    SEPARATOR="-" * 10,
+)
+
+action_folder_scenario = ScenarioSelect(
+    MESSAGE="Action folder",
+    CHOICES=[
+        FolderActionId.CREATE_FOLDER.value,
+        FolderActionId.ADD_CONTENT.value,
+        FolderActionId.RENAME_FOLDER.value,
+        FolderActionId.DELETE_FOLDER.value,
+        FolderActionId.MAIN.value,
+        ScenarioId.EXIT.value,
+    ],
+    POINTER=">",
+    SEPARATOR="-" * 10,
+    COLOR="#FFFFFF",
+)
+
+
+rename_folder_scenario = ScenarioEnter(
+    MESSAGE="Rename Folder\n\nEnter new name folder",
+    COLOR="#FFFFFF",
+    CONFIRMATION_ACTION="The folder name will be changed - {name}\n\nContinue?",
+    CANCEL="folder name change changed",
+    SUCCESS="the folder was successfully renamed",
+    SEPARATOR="-" * 10,
+)

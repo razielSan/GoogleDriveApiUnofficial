@@ -1,0 +1,42 @@
+repos:
+  - repo: local
+    hooks: 
+      - id: no-secrets-files
+        name: Prevent committing environment files
+        description: prevents specified files of the .env type from being included in the commit
+        entry: python  scripts/check_no_secret_commit.py
+        language: system
+        pass_filenames: false
+        always_run: True
+
+      - id: Ruff
+        name: Ruff - src, tests
+        entry: poetry run ruff check src tests
+        description: It identifies style issues (PEP 8), unused imports, and vulnerabilities.
+        language: system
+        pass_filenames: false
+        always_run: True
+
+      - id: Vulture
+        name: Vulture - src, tests
+        entry: poetry run vulture src tests
+        description: looking for dead code
+        language: system
+        pass_filenames: false
+        always_run: True
+
+      - id: Codespell
+        name: Codespell - project
+        entry: poetry run codespell .
+        description: finds spelling errors in the code
+        language: system
+        pass_filenames: false
+        always_run: True       
+
+      - id: Trufflehog3 
+        name: Trufflehog3 - project
+        entry: poetry run trufflehog3 . --no-history
+        description: looks for secrets in the source code
+        language: system
+        pass_filenames: false
+        always_run: True  

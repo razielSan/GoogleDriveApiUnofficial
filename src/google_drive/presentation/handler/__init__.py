@@ -1,0 +1,18 @@
+from typing import Optional, Callable
+
+from google_drive.presentation.event import FolderActionId
+from google_drive.dto.google_drive import ActionResult
+from google_drive.presentation.handler.action import action_folder, create_folder, rename_folder
+
+
+ActionHandler = Callable[..., ActionResult ]
+
+ACTION_HANDLER = {
+    FolderActionId.ACTION_FOLDER.value: action_folder,
+    FolderActionId.CREATE_FOLDER.value: create_folder,
+    FolderActionId.RENAME_FOLDER.value: rename_folder
+}
+
+
+def get_action_handler(action: str) -> Optional[ActionHandler]:
+    return ACTION_HANDLER.get(action)

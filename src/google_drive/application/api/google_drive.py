@@ -1,0 +1,144 @@
+from typing import List, Dict, cast
+from logging import Logger
+
+from googleapiclient.discovery import Resource
+
+from pydantic import ValidationError
+
+from google_drive.application.api.query import QueryApi, Field
+from google_drive.dto.google_drive import Folder, FolderName
+from google_drive.dto.google_drive import FileMetadata
+from google_drive.infrastructure.domain.protocol import GoogleDriveResourceProtocol
+from google_drive.presentation.exception import PydanticValidationError
+from google_drive.infrastructure.utils.logging import save_validation_errors
+
+
+class GoogleDriveApi:
+    FILES = "files"
+    MIME_TYPE = "application/vnd.google-apps.folder"
+
+    def __init__(
+        self,
+        drive_resource: Resource,
+        logger: Logger,
+    ) -> None:
+        self._drive_resource = cast(
+            GoogleDriveResourceProtocol, drive_resource
+        )  # notifies MyPy that the object conforms to this interface
+        self._logger = logger
+
+    def get_full_information_folders(self, name: str) -> List[Folder]:
+        response = (
+            self._drive_resource.files()
+            .list(
+                q=QueryApi.get_folder_id(name=name),
+                spaces="drive",
+                fields=Field.FILES_ID_NAME_PARENTS.value,
+            )
+            .execute(num_retries=3)
+        )
+        response_folders = response.get(self.FILES, None)
+        if not response_folders:
+            return []
+
+        folders: List[Folder] = []
+        parents = []
+        for folder in response_folders:
+            try:
+                folder_object = Folder(**folder)
+            except ValidationError as err:
+                self._logger.warning(
+                    "Google Drive response validation failed: %s",
+                    save_validation_errors(error=err),
+                )
+            else:
+                parents_objects = folder_object.parents
+                if not parents_objects:
+                    self._logger.warning(
+                        f"The folder {folder.name}: the parent was not found"
+                    )
+                    continue
+
+                if len(parents_objects) != 1:
+                    self._logger.warning(
+                        f"The folder {folder.name}: there are more than 1 parents"
+                    )
+                    continue
+
+                folders.append(folder_object)
+                parents.append(parents_objects[0])
+
+        result_parents = self.get_names_folders(ids=parents)
+        for folder in folders:
+            if folder.parents:
+
+                if len(folder.parents) > 1:
+                    continue
+
+                parent_name = result_parents.get(folder.parents[0], None)
+
+                if parent_name:
+                    folder.parent_name = parent_name
+
+        return folders
+
+    def get_names_folders(self, ids: List[str]) -> Dict[str, str]:
+        folders = {}
+        for folder_id in set(ids):
+            response = (
+                self._drive_resource.files()
+                .get(fileId=folder_id, fields=Field.ID_NAME.value)
+                .execute(num_retries=3)
+            )
+            try:
+                folder = FolderName(**response)
+            except ValidationError as err:
+                self._logger.warning(
+                    "Google Drive response validation failed: %s",
+                    save_validation_errors(error=err),
+                )
+            else:
+                folders[folder.id] = folder.name
+        return folders
+
+    def create_folder(self, name: str, parent_id: str) -> Folder:
+        file_metadata = FileMetadata(
+            name=name,
+            mime_type=self.MIME_TYPE,
+            parents=[parent_id],
+        )
+        folder = (
+            self._drive_resource.files()
+            .create(
+                body=file_metadata.model_dump(by_alias=True),
+                fields=Field.ID_NAME_PARENTS.value,
+            )
+            .execute()
+        )
+        try:
+            return Folder(**folder)
+        except ValidationError as err:
+            self._logger.warning(
+                "Google Drive response validation failed: %s",
+                save_validation_errors(error=err),
+            )
+            raise PydanticValidationError from err
+
+    def rename_folder(self, new_name: str, folder_id: str) -> Folder:
+        folder = (
+            self._drive_resource.files()
+            .update(
+                fileId=folder_id,
+                body={"name": new_name},
+                fields=Field.ID_NAME_PARENTS.value,
+            )
+            .execute()
+        )
+        try:
+            return Folder(**folder)
+        except ValidationError as err:
+            self._logger.warning(
+                "Google Drive response validation failed: %s",
+                save_validation_errors(error=err),
+            )
+            raise PydanticValidationError from err

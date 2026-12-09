@@ -1,0 +1,39 @@
+severity: low
+
+ignore_nosecret: false
+
+no_entropy: false
+no_pattern: false
+
+no_current: false
+no_history: true
+
+context: 0
+
+exclude:
+  - message: Python cache and virtual environments
+    paths:
+      - "**/__pycache__/**"
+      - ".venv/**"
+      - "venv/**"
+
+  - message: Type checking and linting
+    paths:
+      - ".mypy_cache/**"
+      - ".pytest_cache/**"
+      - ".ruff_cache/**"
+      
+  - message: Environment variables and secrets
+    paths:
+      - ".env.proxy"
+      - "token.json"
+      - "credential.json"
+
+  - message: Generated reports and coverage
+    paths:
+      - "htmlcov/**"
+      - ".coverage"
+
+  - message: Poetry files
+    paths:
+      - "poetry.lock"

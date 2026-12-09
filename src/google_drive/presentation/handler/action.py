@@ -1,0 +1,136 @@
+from google_drive.dto.google_drive import ActionResult
+from google_drive.application.domain.protocol import (
+    ConsoleAdapterProtocol,
+)
+from google_drive.application.domain.abstract import GoogleDriveServiceAbstract
+from google_drive.presentation.settings import (
+    action_folder_scenario,
+    create_folder_scenario,
+    rename_folder_scenario,
+)
+
+from google_drive.dto.google_drive import Folder
+from google_drive.presentation.event import FolderActionId
+
+
+def action_folder(
+    folder: Folder,
+    service: GoogleDriveServiceAbstract,
+    console_adapter: ConsoleAdapterProtocol,
+) -> ActionResult:
+    console_adapter.display(
+        title="Current Folder",
+        folders=[folder],
+        message_next_display=f"{action_folder_scenario.SEPARATOR}\n{action_folder_scenario.MESSAGE}\n",
+        color_message=action_folder_scenario.COLOR,
+    )
+    action = console_adapter.select(
+        choices=action_folder_scenario.CHOICES,
+        pointer=action_folder_scenario.POINTER,
+    )
+    return ActionResult(next_action=action, folder=folder)
+
+
+def create_folder(
+    folder: Folder,
+    service: GoogleDriveServiceAbstract,
+    console_adapter: ConsoleAdapterProtocol,
+) -> ActionResult:
+    console_adapter.display(
+        title="Current Folder",
+        folders=[folder],
+        message_next_display=create_folder_scenario.SEPARATOR,
+        color_message=create_folder_scenario.COLOR,
+    )
+
+    name_folder = console_adapter.enter_text(
+        message=create_folder_scenario.MESSAGE,
+        color=create_folder_scenario.COLOR,
+    )
+
+    console_adapter.display(
+        title="Current Folder",
+        folders=[folder],
+        message_next_display=create_folder_scenario.SEPARATOR,
+        color_message=create_folder_scenario.COLOR,
+    )
+    action = console_adapter.confirm_action(
+        text=create_folder_scenario.CONFIRMATION_ACTION.format(
+            name=f"{folder.name}/{name_folder}"
+        )
+    )
+    if action:
+        created_folder = service.create_folder(
+            name=name_folder,
+            parent_id=folder.id,
+            parent_name=folder.name,
+        )
+        console_adapter.display(
+            title="Current Folder",
+            folders=[folder],
+            message_next_display=f"{create_folder_scenario.SEPARATOR}\n"
+            f"{create_folder_scenario.SUCCESS}",
+            color_message=create_folder_scenario.COLOR,
+        )
+
+        transition_action = console_adapter.confirm_action(
+            text=create_folder_scenario.CONFIRMATION_TRANSITION,
+        )
+        if transition_action:
+            return ActionResult(
+                folder=created_folder,
+                next_action=FolderActionId.ACTION_FOLDER.value,
+            )
+        return ActionResult(
+            folder=folder, next_action=FolderActionId.ACTION_FOLDER.value
+        )
+
+    console_adapter.console_print(
+        message=create_folder_scenario.CANCEL,
+        color=create_folder_scenario.COLOR,
+    )
+    return ActionResult(folder=folder, next_action=FolderActionId.ACTION_FOLDER.value)
+
+
+def rename_folder(
+    folder: Folder,
+    service: GoogleDriveServiceAbstract,
+    console_adapter: ConsoleAdapterProtocol,
+) -> ActionResult:
+    console_adapter.display(
+        title="Current Folder",
+        folders=[folder],
+        message_next_display=rename_folder_scenario.SEPARATOR,
+        color_message=rename_folder_scenario.COLOR,
+    )
+
+    new_name = console_adapter.enter_text(
+        message=rename_folder_scenario.MESSAGE,
+        color=rename_folder_scenario.COLOR,
+    )
+
+    console_adapter.display(
+        title="Current Folder",
+        folders=[folder],
+        message_next_display=rename_folder_scenario.SEPARATOR,
+        color_message=rename_folder_scenario.COLOR,
+    )
+    action = console_adapter.confirm_action(
+        text=rename_folder_scenario.CONFIRMATION_ACTION.format(
+            name=f"{folder.parent_name}/{new_name}"
+        )
+    )
+    if action:
+        changed_folder = service.rename_folder(new_name=new_name, folder=folder)
+        console_adapter.console_print(
+            message=rename_folder_scenario.SUCCESS, color=rename_folder_scenario.COLOR
+        )
+        return ActionResult(
+            folder=changed_folder, next_action=FolderActionId.ACTION_FOLDER.value
+        )
+
+    console_adapter.console_print(
+        message=rename_folder_scenario.CANCEL,
+        color=rename_folder_scenario.COLOR,
+    )
+    return ActionResult(folder=folder, next_action=FolderActionId.ACTION_FOLDER.value)
