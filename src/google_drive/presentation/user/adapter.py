@@ -14,15 +14,22 @@ from google_drive.presentation.exception import (
     ChoicesTypeError,
     AdapterTypeError,
 )
+from google_drive.presentation.user.settings import AdapterSettings
 
 
 class BeaupyConsoleAdapter:
-    def __init__(self, console: Console, logger: Logger):
+    def __init__(
+        self,
+        console: Console,
+        logger: Logger,
+        settings: AdapterSettings,
+    ) -> None:
         Config.raise_on_interrupt = True
         Config.raise_on_escape = True
         Config.transient = False
         self._console = console
         self._logger = logger
+        self._settings = settings
 
     def select(
         self,
@@ -51,8 +58,8 @@ class BeaupyConsoleAdapter:
 
         def preprocessor(value: str) -> str:
             if value in [FolderActionId.MAIN.value, ScenarioId.EXIT.value]:
-                return f"[red]{value}[/red]"
-            return f"[yellow]{value}[/yellow]"
+                return f"[{self._settings.select_exit_color}]{value}[/{self._settings.select_exit_color}]"
+            return f"[{self._settings.select_choiced_color}]{value}[/{self._settings.select_choiced_color}]"
 
         choiced = select(
             options=choices,
@@ -79,7 +86,9 @@ class BeaupyConsoleAdapter:
                 prompt=f"[{color}]{message}[/{color}]",
             )
             if not isinstance(text, str):
-                self._logger.warning(f"Expected str from BeauPy enter_text, got {type(text).__name__}")
+                self._logger.warning(
+                    f"Expected str from BeauPy enter_text, got {type(text).__name__}"
+                )
                 raise AdapterTypeError
             if text:
                 return text
@@ -110,24 +119,25 @@ class BeaupyConsoleAdapter:
         table.add_column("Link", style="blue")
 
         for folder in folders:
-            url = f"https://drive.google.com/drive/folders/{folder.id}"
+            url = f"{self._settings.url_folders}{folder.id}"
 
             table.add_row(
                 folder.name,
                 folder.parent_name or "-",
                 folder.id,
-                f"[link={url}]Open[/link]",
+                self._settings.tag_open.format(url=url),
             )
         self._console.print(table)
 
     def display_controls(
         self,
+        border_style: str="#FFFFFF",
     ) -> None:
         self._console.print(
             Panel(
-                "[yellow]Ctrl+C[/yellow] - Exit",
-                title="Controls",
-                border_style="#FFFFFF",
+                renderable=self._settings.information_for_exit,
+                title=self._settings.exit_title,
+                border_style=border_style,
             ),
         )
 

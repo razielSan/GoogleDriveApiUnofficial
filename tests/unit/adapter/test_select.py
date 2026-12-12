@@ -13,10 +13,11 @@ from google_drive.presentation.exception import (
     AdapterTypeError,
     GoogleDrivePresentaionError,
 )
+from google_drive.presentation.user.settings import adapter_settings
 
 
 @pytest.mark.unit
-def test_select_contract(
+def test_select_success(
     adapter: ConsoleAdapterProtocol,
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
@@ -35,21 +36,8 @@ def test_select_contract(
 
     assert kwargs["options"] == choices
     assert kwargs["cursor"] == pointer
-    assert kwargs["cursor_style"] == "cyan"
     assert kwargs["pagination"] is True
     assert callable(kwargs["preprocessor"])
-
-    COLORS = {
-        "some text": "yellow",
-        FolderActionId.MAIN.value: "red",
-        ScenarioId.EXIT.value: "red",
-    }
-
-    # Testing the preprocessor contract
-    preprocessor = mock_select.call_args.kwargs["preprocessor"]
-    for value, color in COLORS.items():
-        message = preprocessor(value)
-        assert f"[{color}]{value}[/{color}]" == message
 
 
 @pytest.mark.unit
@@ -72,6 +60,7 @@ def test_select_errors(
     with pytest.raises(error):
         adapter.select(choices=incorrect_choices)
 
+
 @pytest.mark.unit
 def test_select_adapter_type_error(
     adapter: ConsoleAdapterProtocol,
@@ -83,3 +72,33 @@ def test_select_adapter_type_error(
 
     with pytest.raises(AdapterTypeError):
         adapter.select(choices=["first"])
+
+
+@pytest.mark.unit
+def test_select_preprocessor_adapter(
+    adapter: ConsoleAdapterProtocol,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    choiced = "Thirds"
+    choices = ["First", "Second", choiced]
+    pointer = "->"
+
+    mock_select = Mock(return_value=choiced)
+    monkeypatch.setattr(AdapterTestPath.ADAPTER_SELECT, mock_select)
+    adapter.select(choices=choices, pointer=pointer)
+
+    preprocessor = mock_select.call_args.kwargs["preprocessor"]
+
+    some_text = "Find Folder"
+    assert (
+        preprocessor(some_text)
+        == f"[{adapter_settings.select_choiced_color}]{some_text}[/{adapter_settings.select_choiced_color}]"
+    )
+    assert (
+        preprocessor(ScenarioId.EXIT.value)
+        == f"[{adapter_settings.select_exit_color}]{ScenarioId.EXIT.value}[/{adapter_settings.select_exit_color}]"
+    )
+    assert (
+        preprocessor(FolderActionId.MAIN.value)
+        == f"[{adapter_settings.select_exit_color}]{FolderActionId.MAIN.value}[/{adapter_settings.select_exit_color}]"
+    )

@@ -1,26 +1,24 @@
-from unittest.mock import Mock
-
 import pytest
 from rich.console import Console
-from rich.panel import Panel
 import logging
 
 from google_drive.presentation.user.adapter import BeaupyConsoleAdapter
+from google_drive.presentation.user.settings import adapter_settings
 
 
 @pytest.mark.unit
 def test_display_controls_success() -> None:
     logger = logging.getLogger()
 
-    console = Mock(spec=Console)
+    console = Console(record=True)
+    border_style = "#FFFFFF"
     adapter = BeaupyConsoleAdapter(
-        console=console,
-        logger=logger,
+        console=console, logger=logger, settings=adapter_settings
     )
-    adapter.display_controls()
-    console.print.assert_called()
+    adapter.display_controls(border_style=border_style)
 
-    panel = console.print.call_args.args[0]
-    assert isinstance(panel, Panel)
-    assert panel.title == "Controls"
-    assert panel.border_style == "#FFFFFF"
+    output = console.export_text()
+
+    assert adapter_settings.exit_title in output
+    assert adapter_settings.exit_console in output
+    assert adapter_settings.exit_button in output

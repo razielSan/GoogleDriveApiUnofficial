@@ -7,6 +7,7 @@ from google_drive.application.service.google_drive import GoogleDriveService
 from google_drive.presentation.user.adapter import BeaupyConsoleAdapter
 from google_drive.core.logging import create_logger
 from google_drive.presentation.handler.main import start_main_cycle
+from google_drive.presentation.user.settings import adapter_settings
 from beaupy import Abort
 
 
@@ -14,7 +15,11 @@ def run() -> None:
     logger = create_logger()
     console = Console()
     try:
-        console_adapter = BeaupyConsoleAdapter(console=console, logger=logger)
+        console_adapter = BeaupyConsoleAdapter(
+            console=console,
+            logger=logger,
+            settings=adapter_settings
+        )
 
         credentials = get_credentials()
 

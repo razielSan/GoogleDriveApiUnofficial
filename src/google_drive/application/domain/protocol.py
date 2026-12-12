@@ -47,6 +47,7 @@ class ConsoleAdapterProtocol(Protocol):
 
     def display_controls(
         self,
+        border_style: str="#FFFFFF",
     ) -> None:
         ...
 

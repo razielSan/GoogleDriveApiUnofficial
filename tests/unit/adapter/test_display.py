@@ -23,5 +23,7 @@ def test_display_success(mocker: MockFixture, adapter: ConsoleAdapterProtocol) -
         color_message=color_message,
     )
     display_folders.assert_called_once_with(folders=[folder], title=title)
-    display_controls.assert_called()
+    display_controls.assert_called_once_with( )
     console_print.assert_called_once_with(message=message, color=color_message)
+
+
