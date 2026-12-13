@@ -1,20 +1,7 @@
-from typing import Protocol, List, Dict, Sequence
+from typing import Protocol, Sequence
 
 from google_drive.dto.google_drive import Folder
 
-
-class GoogleDriveApiProtocol(Protocol):
-    def get_full_information_folders(self, name: str) -> List[Folder]:
-        ...
-
-    def get_names_folders(self, ids: List[str]) -> Dict[str, str]:
-        ...
-
-    def create_folder(self, name: str, parent_id: str) -> Folder:
-        ...
-
-    def rename_folder(self, new_name: str, folder_id: str) -> Folder:
-        ...
 
 class ConsoleAdapterProtocol(Protocol):
     def select(
@@ -40,14 +27,14 @@ class ConsoleAdapterProtocol(Protocol):
 
     def display_folders(
         self,
-        folders: List[Folder],
+        folders: Sequence[Folder],
         title: str = "Found Folders",
     ) -> None:
         ...
 
     def display_controls(
         self,
-        border_style: str="#FFFFFF",
+        border_style: str = "#FFFFFF",
     ) -> None:
         ...
 
@@ -57,7 +44,7 @@ class ConsoleAdapterProtocol(Protocol):
     def display(
         self,
         title: str,
-        folders: List[Folder],
+        folders: Sequence[Folder],
         message_next_display: str,
         color_message: str,
     ) -> None:

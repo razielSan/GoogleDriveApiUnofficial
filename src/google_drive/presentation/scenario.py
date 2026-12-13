@@ -7,10 +7,8 @@ from google_drive.dto.google_drive import ActionResult
 from google_drive.presentation.handler import get_action_handler
 from google_drive.presentation.settings import ScenarioId
 from google_drive.presentation.event import FolderActionId
-from google_drive.application.domain.protocol import (
-    ConsoleAdapterProtocol,
-)
-from google_drive.application.domain.abstract import GoogleDriveServiceAbstract
+from google_drive.presentation.protocol import ConsoleAdapterProtocol
+from google_drive.application.protocol import GoogleDriveServiceAbstract
 from google_drive.presentation.exception import (
     HandlerNotFoundError,
     GoogleDrivePresentaionError,

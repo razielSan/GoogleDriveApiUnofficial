@@ -1,8 +1,6 @@
 from google_drive.dto.google_drive import ActionResult
-from google_drive.application.domain.protocol import (
-    ConsoleAdapterProtocol,
-)
-from google_drive.application.domain.abstract import GoogleDriveServiceAbstract
+from google_drive.presentation.protocol import ConsoleAdapterProtocol
+from google_drive.application.protocol import GoogleDriveServiceAbstract
 from google_drive.presentation.settings import (
     action_folder_scenario,
     create_folder_scenario,

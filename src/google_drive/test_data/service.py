@@ -1,6 +1,6 @@
 from typing import List, Optional
 
-from google_drive.application.domain.abstract import GoogleDriveServiceAbstract
+from google_drive.application.protocol import GoogleDriveServiceAbstract
 from google_drive.dto.google_drive import Folder
 
 

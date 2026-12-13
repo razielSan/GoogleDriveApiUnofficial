@@ -4,7 +4,7 @@ from rich.console import Console
 import pytest
 
 from google_drive.presentation.user.adapter import BeaupyConsoleAdapter
-from google_drive.application.domain.protocol import ConsoleAdapterProtocol
+from google_drive.presentation.protocol import ConsoleAdapterProtocol
 from google_drive.presentation.user.settings import adapter_settings
 
 

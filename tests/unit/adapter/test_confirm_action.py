@@ -1,7 +1,7 @@
 import pytest
 from pytest_mock import MockFixture
 
-from google_drive.application.domain.protocol import ConsoleAdapterProtocol
+from google_drive.presentation.protocol import ConsoleAdapterProtocol
 from google_drive.test_data.paths import AdapterTestPath
 from google_drive.presentation.exception import AdapterTypeError
 

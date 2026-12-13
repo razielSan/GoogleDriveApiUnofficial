@@ -8,7 +8,7 @@ from pydantic import ValidationError
 from google_drive.application.api.query import QueryApi, Field
 from google_drive.dto.google_drive import Folder, FolderName
 from google_drive.dto.google_drive import FileMetadata
-from google_drive.infrastructure.domain.protocol import GoogleDriveResourceProtocol
+from google_drive.infrastructure.protocol import GoogleDriveResourceProtocol
 from google_drive.presentation.exception import PydanticValidationError
 from google_drive.infrastructure.utils.logging import save_validation_errors
 
