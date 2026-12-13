@@ -3,7 +3,7 @@ from typing import Union, List, Type
 
 import pytest
 
-from google_drive.application.domain.protocol import ConsoleAdapterProtocol
+from google_drive.presentation.protocol import ConsoleAdapterProtocol
 from google_drive.test_data.paths import AdapterTestPath
 from google_drive.presentation.settings import ScenarioId
 from google_drive.presentation.event import FolderActionId

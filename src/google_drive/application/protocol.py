@@ -1,7 +1,22 @@
+from typing import Protocol, List, Dict
 from abc import ABC, abstractmethod
-from typing import List
 
 from google_drive.dto.google_drive import Folder
+
+
+class GoogleDriveApiProtocol(Protocol):
+    def get_full_information_folders(self, name: str) -> List[Folder]:
+        ...
+
+    def get_names_folders(self, ids: List[str]) -> Dict[str, str]:
+        ...
+
+    def create_folder(self, name: str, parent_id: str) -> Folder:
+        ...
+
+    def rename_folder(self, new_name: str, folder_id: str) -> Folder:
+        ...
+
 
 
 class GoogleDriveServiceAbstract(ABC):

@@ -9,7 +9,7 @@ from google_drive.presentation.scenario import ActionFolderScenario
 from google_drive.presentation.event import FolderActionId
 from google_drive.presentation.settings import ScenarioId
 from google_drive.test_data.service import FakeGoogleDriveService
-from google_drive.application.domain.protocol import ConsoleAdapterProtocol
+from google_drive.presentation.protocol import ConsoleAdapterProtocol
 from google_drive.test_data.paths import ActionScenarioTestPath
 from google_drive.presentation.settings import (
     action_folder_scenario,

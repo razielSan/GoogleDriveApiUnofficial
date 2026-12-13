@@ -1,9 +1,8 @@
 from typing import List
 
 from google_drive.infrastructure.decorators.error_handling import error_handling
-from google_drive.application.domain.protocol import GoogleDriveApiProtocol
 from google_drive.dto.google_drive import Folder
-from google_drive.application.domain.abstract import GoogleDriveServiceAbstract
+from google_drive.application.protocol import GoogleDriveApiProtocol, GoogleDriveServiceAbstract
 
 
 class GoogleDriveService(GoogleDriveServiceAbstract):

@@ -1,4 +1,4 @@
-from typing import Sequence, List
+from typing import Sequence
 from logging import Logger
 
 from beaupy import select, Config, prompt, confirm
@@ -106,7 +106,7 @@ class BeaupyConsoleAdapter:
 
     def display_folders(
         self,
-        folders: List[Folder],
+        folders: Sequence[Folder],
         title: str = "Found Folders",
     ) -> None:
         table = Table(
@@ -156,7 +156,7 @@ class BeaupyConsoleAdapter:
     def display(
         self,
         title: str,
-        folders: List[Folder],
+        folders: Sequence[Folder],
         message_next_display: str,
         color_message: str,
     ) -> None:

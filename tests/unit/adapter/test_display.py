@@ -1,7 +1,7 @@
 import pytest
 from pytest_mock import MockFixture
 
-from google_drive.application.domain.protocol import ConsoleAdapterProtocol
+from google_drive.presentation.protocol import ConsoleAdapterProtocol
 from google_drive.dto.google_drive import Folder
 
 

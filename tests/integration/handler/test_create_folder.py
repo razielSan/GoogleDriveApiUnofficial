@@ -4,7 +4,7 @@ import pytest
 
 from google_drive.presentation.handler.action import create_folder
 from google_drive.test_data.service import FakeGoogleDriveService
-from google_drive.application.domain.protocol import ConsoleAdapterProtocol
+from google_drive.presentation.protocol import ConsoleAdapterProtocol
 from google_drive.dto.google_drive import Folder
 from google_drive.presentation.settings import FolderActionId
 from google_drive.presentation.settings import create_folder_scenario

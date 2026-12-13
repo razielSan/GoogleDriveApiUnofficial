@@ -2,10 +2,8 @@ from logging import Logger
 
 from google_drive.presentation.settings import ScenarioId, main_scenario
 from google_drive.presentation.dispatcher.scenario import SCENARIOS
-from google_drive.application.domain.protocol import (
-    ConsoleAdapterProtocol,
-)
-from google_drive.application.domain.abstract import GoogleDriveServiceAbstract
+from google_drive.presentation.protocol import ConsoleAdapterProtocol
+from google_drive.application.protocol import GoogleDriveServiceAbstract
 from google_drive.presentation.exception import (
     ScenarioNotFoundError,
     GoogleDrivePresentaionError,
