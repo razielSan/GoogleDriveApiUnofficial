@@ -2,13 +2,13 @@ from unittest.mock import Mock
 
 import pytest
 
-from google_drive.test_data.service import FakeGoogleDriveService
 from google_drive.presentation.protocol import ConsoleAdapterProtocol
 from google_drive.presentation.event import FolderActionId
 from google_drive.dto.google_drive import Folder
 from google_drive.presentation.handler.ger_folder_name import get_folder_name
 from google_drive.dto.google_drive import ActionResult
 from google_drive.presentation.settings import find_folder_scenario
+from tests.test_data.service import FakeGoogleDriveService
 
 
 @pytest.mark.integration

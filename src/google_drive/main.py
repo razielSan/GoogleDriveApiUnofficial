@@ -38,6 +38,7 @@ def run() -> None:
         logger.info(
             "A resource for working with the Google api has been successfully created"
         )
+        
         gd_service = GoogleDriveService(
             api_client=GoogleDriveApi(
                 drive_resource=drive_resource,

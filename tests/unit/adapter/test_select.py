@@ -4,7 +4,7 @@ from typing import Union, List, Type
 import pytest
 
 from google_drive.presentation.protocol import ConsoleAdapterProtocol
-from google_drive.test_data.paths import AdapterTestPath
+from tests.test_data.paths import AdapterTestPath
 from google_drive.presentation.settings import ScenarioId
 from google_drive.presentation.event import FolderActionId
 from google_drive.presentation.exception import (
@@ -14,7 +14,13 @@ from google_drive.presentation.exception import (
     GoogleDrivePresentaionError,
 )
 from google_drive.presentation.user.settings import adapter_settings
-
+from google_drive.infrastructure.logging.dto import (
+    choices_empty_error_log_result,
+    choices_type_error_log_result,
+    adapter_type_error_log_result
+)
+from tests.test_data.safety import sensitivity_check,sensitivity_check_log
+from google_drive.dto.google_drive import ExceptionLogResult
 
 @pytest.mark.unit
 def test_select_success(
@@ -42,29 +48,41 @@ def test_select_success(
 
 @pytest.mark.unit
 @pytest.mark.parametrize(
-    "error, incorrect_choices",
+    "error, incorrect_choices, result_error",
     [
-        (ChoicesTypeError, "some text"),
+        (ChoicesTypeError, "some text", choices_type_error_log_result),
         (
             ChoicesEmptyError,
             [],
+            choices_empty_error_log_result
         ),
-        (ChoicesTypeError, ["some text", ["some text"]]),
+        (ChoicesTypeError, ["some text", ["some text"]], choices_type_error_log_result)
     ],
 )
 def test_select_errors(
     adapter: ConsoleAdapterProtocol,
     error: Type[GoogleDrivePresentaionError],
     incorrect_choices: Union[str, List[str]],
+    caplog: pytest.LogCaptureFixture,
+    result_error: ExceptionLogResult,
 ) -> None:
     with pytest.raises(error):
         adapter.select(choices=incorrect_choices)
+    
+    sensitivity_check(text=caplog.text)
+    sensitivity_check_log(
+        caplog=caplog,
+        exc_log_result=result_error,
+        log_level="ERROR"
+    )
+
 
 
 @pytest.mark.unit
 def test_select_adapter_type_error(
     adapter: ConsoleAdapterProtocol,
     monkeypatch: pytest.MonkeyPatch,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     incorrect_choices = None
     mock_select = Mock(return_value=incorrect_choices)
@@ -72,6 +90,13 @@ def test_select_adapter_type_error(
 
     with pytest.raises(AdapterTypeError):
         adapter.select(choices=["first"])
+
+    sensitivity_check(text=caplog.text)
+    sensitivity_check_log(
+        caplog=caplog,
+        exc_log_result=adapter_type_error_log_result,
+        log_level="ERROR",
+    )
 
 
 @pytest.mark.unit

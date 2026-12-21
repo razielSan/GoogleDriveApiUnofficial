@@ -32,3 +32,9 @@ class FileMetadata(BaseModel):
 class ActionResult:
     next_action: str
     folder: Optional[Folder] = None
+
+
+@dataclass(frozen=True)
+class ExceptionLogResult:
+    code: str
+    message: str

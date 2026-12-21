@@ -15,6 +15,11 @@ from google_drive.presentation.exception import (
     AdapterTypeError,
 )
 from google_drive.presentation.user.settings import AdapterSettings
+from google_drive.infrastructure.logging.dto import (
+    choices_type_error_log_result,
+    choices_empty_error_log_result,
+    adapter_type_error_log_result,
+)
 
 
 class BeaupyConsoleAdapter:
@@ -36,23 +41,33 @@ class BeaupyConsoleAdapter:
         choices: Sequence[str],
         pointer: str = ">",
     ) -> str:
-        if isinstance(choices, (str, bytes)):
-            self._logger.warning(
-                "Choices %s: Choices must be a sequence of strings", choices
+        if not isinstance(choices, Sequence) or isinstance(choices, (str, bytes)):
+            self._logger.error(
+                "%s: %s\nExpected Types Sequence[str]\nReceived Type: %s",
+                choices_type_error_log_result.code,
+                choices_type_error_log_result.message,
+                type(choices).__name__,
             )
             raise ChoicesTypeError
 
         if not choices:
-            self._logger.warning(
-                "Choices: %s: Choices cannot be empty",
-                choices,
+            self._logger.error(
+                "%s: %s\nExpected Type: Sequence[str]\nReceived Type: %s",
+                choices_empty_error_log_result.code,
+                choices_empty_error_log_result.message,
+                type(choices).__name__,
             )
             raise ChoicesEmptyError
 
         if not all(isinstance(choice, str) for choice in choices):
-            self._logger.warning(
-                "Choices %s: All choices must be strings",
-                choices,
+            types_elements =  ", ".join(sorted({type(element).__name__ for element in choices}))
+            types_elements = f"Sequence[{types_elements}]"
+
+            self._logger.error(
+                "%s: %s\nExpected Type: Sequence[str]\nReceived Type: %s",
+                choices_type_error_log_result.code,
+                choices_type_error_log_result.message,
+                types_elements
             )
             raise ChoicesTypeError
 
@@ -69,8 +84,11 @@ class BeaupyConsoleAdapter:
             pagination=True,
         )
         if not isinstance(choiced, str):
-            self._logger.warning(
-                f"Expected str from BeauPy select, got {type(choiced).__name__}"
+            self._logger.error(
+                "%s: %s\nExpected Type: str\nReceived Type: %s",
+                adapter_type_error_log_result.code,
+                adapter_type_error_log_result.message,
+                type(choiced).__name__,
             )
             raise AdapterTypeError
 
@@ -86,8 +104,11 @@ class BeaupyConsoleAdapter:
                 prompt=f"[{color}]{message}[/{color}]",
             )
             if not isinstance(text, str):
-                self._logger.warning(
-                    f"Expected str from BeauPy enter_text, got {type(text).__name__}"
+                self._logger.error(
+                    "%s: %s\nExpected Type: str\nReceived Type: %s",
+                    adapter_type_error_log_result.code,
+                    adapter_type_error_log_result.message,
+                    type(text).__name__,
                 )
                 raise AdapterTypeError
             if text:
@@ -131,7 +152,7 @@ class BeaupyConsoleAdapter:
 
     def display_controls(
         self,
-        border_style: str="#FFFFFF",
+        border_style: str = "#FFFFFF",
     ) -> None:
         self._console.print(
             Panel(
@@ -146,8 +167,11 @@ class BeaupyConsoleAdapter:
         action = confirm(text)
 
         if not isinstance(action, bool):
-            self._logger.warning(
-                f"Expected bool from BeauPy confirm_action, got {type(action).__name__}"
+            self._logger.error(
+                "%s: %s\nExpected Type: bool\nReceived Type: %s",
+                adapter_type_error_log_result.code,
+                adapter_type_error_log_result.message,
+                type(action).__name__,
             )
             raise AdapterTypeError
 

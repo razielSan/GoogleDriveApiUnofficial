@@ -6,6 +6,13 @@ class ActionScenarioTestPath(str, Enum):
     GET_ACTION_HANDLER = "google_drive.presentation.scenario.get_action_handler"
 
 
+class MainHandlerTestPath(str, Enum):
+    GET_SCENARIO = "google_drive.presentation.handler.main.get_scenario"
+    HANDLE_SCENARIO_ERROR = (
+        "google_drive.presentation.handler.main.handle_scenario_error"
+    )
+
+
 class AdapterTestPath(str, Enum):
     ADAPTER_SELECT = "google_drive.presentation.user.adapter.select"
     PROMPT = "google_drive.presentation.user.adapter.prompt"

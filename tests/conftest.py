@@ -9,8 +9,9 @@ from google_drive.presentation.user.settings import adapter_settings
 
 
 @pytest.fixture(scope="session")
-def adapter() -> ConsoleAdapterProtocol:
-    logger = logging.getLogger(name=__name__)
+def adapter(
+    logger: logging.Logger,
+) -> ConsoleAdapterProtocol:
     console = Console()
     beapy_adapter = BeaupyConsoleAdapter(
         console=console,
@@ -18,3 +19,8 @@ def adapter() -> ConsoleAdapterProtocol:
         settings=adapter_settings,
     )
     return beapy_adapter
+
+
+@pytest.fixture(scope="session")
+def logger() -> logging.Logger:
+    return logging.getLogger(name=__name__)

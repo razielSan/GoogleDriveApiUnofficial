@@ -10,7 +10,8 @@ from google_drive.dto.google_drive import Folder, FolderName
 from google_drive.dto.google_drive import FileMetadata
 from google_drive.infrastructure.protocol import GoogleDriveResourceProtocol
 from google_drive.presentation.exception import PydanticValidationError
-from google_drive.infrastructure.utils.logging import save_validation_errors
+from google_drive.infrastructure.logging.safety import save_validation_errors
+from google_drive.infrastructure.logging.dto import pydantic_validation_error
 
 
 class GoogleDriveApi:
@@ -32,7 +33,6 @@ class GoogleDriveApi:
             self._drive_resource.files()
             .list(
                 q=QueryApi.get_folder_id(name=name),
-                spaces="drive",
                 fields=Field.FILES_ID_NAME_PARENTS.value,
             )
             .execute(num_retries=3)
@@ -48,7 +48,9 @@ class GoogleDriveApi:
                 folder_object = Folder(**folder)
             except ValidationError as err:
                 self._logger.warning(
-                    "Google Drive response validation failed: %s",
+                    "%s: %s\n%s",
+                    pydantic_validation_error.code,
+                    pydantic_validation_error.message,
                     save_validation_errors(error=err),
                 )
             else:
@@ -94,7 +96,9 @@ class GoogleDriveApi:
                 folder = FolderName(**response)
             except ValidationError as err:
                 self._logger.warning(
-                    "Google Drive response validation failed: %s",
+                    "%s: %s\n%s",
+                    pydantic_validation_error.code,
+                    pydantic_validation_error.message,
                     save_validation_errors(error=err),
                 )
             else:
@@ -119,7 +123,9 @@ class GoogleDriveApi:
             return Folder(**folder)
         except ValidationError as err:
             self._logger.warning(
-                "Google Drive response validation failed: %s",
+                "%s: %s\n%s",
+                pydantic_validation_error.code,
+                pydantic_validation_error.message,
                 save_validation_errors(error=err),
             )
             raise PydanticValidationError from err
@@ -138,7 +144,9 @@ class GoogleDriveApi:
             return Folder(**folder)
         except ValidationError as err:
             self._logger.warning(
-                "Google Drive response validation failed: %s",
+                "%s: %s\n%s",
+                pydantic_validation_error.code,
+                pydantic_validation_error.message,
                 save_validation_errors(error=err),
             )
             raise PydanticValidationError from err

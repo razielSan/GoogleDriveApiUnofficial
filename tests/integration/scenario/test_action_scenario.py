@@ -8,20 +8,20 @@ from google_drive.dto.google_drive import ActionResult, Folder
 from google_drive.presentation.scenario import ActionFolderScenario
 from google_drive.presentation.event import FolderActionId
 from google_drive.presentation.settings import ScenarioId
-from google_drive.test_data.service import FakeGoogleDriveService
 from google_drive.presentation.protocol import ConsoleAdapterProtocol
-from google_drive.test_data.paths import ActionScenarioTestPath
 from google_drive.presentation.settings import (
     action_folder_scenario,
     create_folder_scenario,
 )
-from google_drive.test_data.utils import get_display_folders
+from tests.test_data.paths import ActionScenarioTestPath
+from tests.test_data.service import FakeGoogleDriveService
+from tests.test_data.utils import get_display_folders
 
 
 @pytest.mark.integration
 def test_action_scenario_dispatches_action_folder(
     mocker: MockerFixture,
-):
+)-> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     service = FakeGoogleDriveService(folders=[folder])
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
@@ -64,7 +64,7 @@ def test_action_scenario_dispatches_action_folder(
 @pytest.mark.integration
 def test_switch_between_action_folder_and_create_folder(
     mocker: MockerFixture,
-):
+) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     create_folder_name = "Data"
     service = FakeGoogleDriveService(folders=[folder])
@@ -124,7 +124,7 @@ def test_switch_between_action_folder_and_create_folder(
 @pytest.mark.integration
 def test_create_folder_and_navigate_to_it(
     mocker: MockerFixture,
-):
+) -> None:
     folder = Folder(
         id="1",
         name="Test",
@@ -203,7 +203,7 @@ def test_create_folder_and_navigate_to_it(
 @pytest.mark.integration
 def test_return_from_create_folder_to_the_current_folder(
     mocker: MockerFixture,
-):
+) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     created_folder = Folder(
         name="Data",
@@ -277,7 +277,7 @@ def test_return_from_create_folder_to_the_current_folder(
 @pytest.mark.integration
 def test_exit_from_scenario_at_once(
     mocker: MockerFixture,
-):
+) -> None:
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
     logger = logging.getLogger()

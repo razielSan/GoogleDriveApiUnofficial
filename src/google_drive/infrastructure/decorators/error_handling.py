@@ -13,6 +13,15 @@ from google_drive.domain.exception import (
     GoogleDrivePermissionError,
     GoogleDriveConnectionError,
 )
+from google_drive.infrastructure.logging.dto import (
+    gd_api_error_log_result,
+    gd_connection_error_log_result,
+    gd_not_found_error_log_result,
+    gd_permission_error_log_result,
+)
+from google_drive.infrastructure.logging.format import structure_log
+from google_drive.infrastructure.logging.context import save_context, save_headers
+from google_drive.infrastructure.logging.safety import sanitize_endpoint
 
 P = ParamSpec("P")
 R = TypeVar("R")
@@ -29,28 +38,49 @@ def error_handling(func: Callable[P, R]) -> Callable[P, R]:
             result = func(*args, **kwargs)
             return result
         except HttpError as err:
-            status = err.resp.status
+            error_details = err.error_details
+            saved_context = save_context(
+                status_code=err.status_code,
+                operation=func.__name__,
+                endpoint=sanitize_endpoint(url=err.uri),
+                error_details=error_details,
+            )
+            saved_headers = save_headers(headers=err.resp)
+            context_message = structure_log(
+                context=saved_context, headers=saved_headers
+            )
 
-            if status == 404:
-                logger.info(
-                    "Google Drive object not found. HTTP status: %s",
-                    status,
+            if err.status_code == 404:
+                logger.error(
+                    "%s: %s:\n%s",
+                    gd_not_found_error_log_result.code,
+                    gd_not_found_error_log_result.message,
+                    context_message,
                 )
                 raise GoogleDriveNotFoundError from err
 
-            if status == 403:
-                logger.warning(
-                    "Google Drive access denied or quota exceeded. HTTP status: %s",
-                    status,
+            if err.status_code == 403:
+                logger.error(
+                    "%s: %s:\n%s",
+                    gd_permission_error_log_result.code,
+                    gd_permission_error_log_result.message,
+                    context_message,
                 )
                 raise GoogleDrivePermissionError from err
-
-            logger.exception("Google Drive API request failed. HTTP status: %s", status)
+            logger.error(
+                "%s: %s:\n%s",
+                gd_api_error_log_result.code,
+                gd_api_error_log_result.message,
+                context_message,
+            )
             raise GoogleDriveApiError from err
 
         except (ssl.SSLError, socket.timeout, ConnectionError) as err:
-            logger.exception("Google Drive connection error")
-
+            logger.error(
+                "%s: %s",
+                gd_connection_error_log_result.code,
+                gd_connection_error_log_result.message,
+            )
             raise GoogleDriveConnectionError from err
 
     return wrapper

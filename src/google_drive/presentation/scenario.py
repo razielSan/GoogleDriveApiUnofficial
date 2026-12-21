@@ -17,6 +17,7 @@ from google_drive.presentation.utils.check import get_terminal_exit_action
 from google_drive.presentation.handler.ger_folder_name import get_folder_name
 from google_drive.presentation.utils.error import handle_scenario_error
 from google_drive.presentation.dto.exception import handler_not_found_error
+from google_drive.infrastructure.logging.dto import handler_not_found_error_log_result
 
 
 class ActionFolderScenario:
@@ -62,7 +63,9 @@ class ActionFolderScenario:
                 )
                 if handler is None:
                     self._logger.error(
-                        "\n FolderActionId %s: handler was not found",
+                        "%s: %s\n FolderActionId %s",
+                        handler_not_found_error_log_result.code,
+                        handler_not_found_error_log_result.message,
                         action_result.next_action,
                     )
                     raise HandlerNotFoundError

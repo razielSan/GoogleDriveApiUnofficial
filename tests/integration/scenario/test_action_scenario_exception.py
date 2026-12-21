@@ -1,27 +1,30 @@
 import logging
 from unittest.mock import Mock
+from typing import Union
 
 import pytest
+from pytest_mock import MockFixture
+
 
 from google_drive.dto.google_drive import Folder
 from google_drive.dto.google_drive import ActionResult
 from google_drive.presentation.scenario import ActionFolderScenario
 from google_drive.presentation.event import FolderActionId
 from google_drive.presentation.settings import ScenarioId
-from google_drive.test_data.service import FakeGoogleDriveService
 from google_drive.presentation.protocol import ConsoleAdapterProtocol
-from google_drive.test_data.paths import ActionScenarioTestPath
 from google_drive.domain.exception import (
     GoogleDrivePermissionError,
     GoogleDriveNotFoundError,
     GoogleDriveApiError,
     GoogleDriveConnectionError,
+    GoogleDriveError,
 )
 from google_drive.presentation.exception import (
     ChoicesEmptyError,
     ChoicesTypeError,
     AdapterTypeError,
-    PydanticValidationError
+    PydanticValidationError,
+    GoogleDrivePresentaionError,
 )
 from google_drive.presentation.dto.exception import (
     gd_api_error,
@@ -35,17 +38,32 @@ from google_drive.presentation.dto.exception import (
 )
 from google_drive.presentation.dto.exception import handler_not_found_error
 from google_drive.presentation.handler import create_folder, action_folder
+from google_drive.presentation.dto.exception import ExceptionResult
+from google_drive.infrastructure.logging.dto import handler_not_found_error_log_result
+from tests.test_data.safety import sensitivity_check, sensitivity_check_log
+from tests.test_data.paths import ActionScenarioTestPath
+from tests.test_data.service import FakeGoogleDriveService
 
 
 @pytest.mark.integration
 @pytest.mark.parametrize(
     "exception, expected_result",
     [
-        (GoogleDrivePermissionError(), gd_permission_error),
-        (GoogleDriveNotFoundError(), gd_not_found_error),
+        (
+            GoogleDrivePermissionError(),
+            gd_permission_error,
+        ),
+        (
+            GoogleDriveNotFoundError(),
+            gd_not_found_error,
+        ),
     ],
 )
-def test_exception_get_folder_name_and_exit(mocker, exception, expected_result):
+def test_exception_get_folder_name_and_exit(
+    mocker: MockFixture,
+    exception: GoogleDriveError,
+    expected_result: ExceptionResult,
+):
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
     logger = logging.getLogger()
@@ -70,6 +88,7 @@ def test_exception_get_folder_name_and_exit(mocker, exception, expected_result):
     action = scenario.run()
 
     assert action == exit_result
+
     get_folder_name_mock.assert_called_once_with(
         service=service,
         console_adapter=console_adapter,
@@ -92,7 +111,9 @@ def test_exception_get_folder_name_and_exit(mocker, exception, expected_result):
     ],
 )
 def test_exception_get_folder_name_and_return_main_menu(
-    mocker, exception, expected_result
+    mocker: MockFixture,
+    exception: Union[GoogleDrivePresentaionError, GoogleDriveError],
+    expected_result: ExceptionResult,
 ) -> None:
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
@@ -128,7 +149,9 @@ def test_exception_get_folder_name_and_return_main_menu(
 
 
 @pytest.mark.integration
-def test_exception_handler_not_found_and_return_main_menu(mocker) -> None:
+def test_exception_handler_not_found_and_return_main_menu(
+    mocker: MockFixture, caplog: pytest.LogCaptureFixture
+) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
@@ -162,6 +185,13 @@ def test_exception_handler_not_found_and_return_main_menu(mocker) -> None:
 
     assert action == main_result
 
+    sensitivity_check(text=caplog.text)
+    sensitivity_check_log(
+        caplog=caplog,
+        exc_log_result=handler_not_found_error_log_result,
+        log_level="ERROR"
+    )
+
     get_folder_name_mock.assert_called_once_with(
         service=service,
         console_adapter=console_adapter,
@@ -174,7 +204,10 @@ def test_exception_handler_not_found_and_return_main_menu(mocker) -> None:
 
 
 @pytest.mark.integration
-def test_exception_handler_not_found_and_go_action_folder(mocker) -> None:
+def test_exception_handler_not_found_and_go_action_folder(
+    mocker: MockFixture,
+    caplog: pytest.LogCaptureFixture,
+) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
@@ -221,6 +254,13 @@ def test_exception_handler_not_found_and_go_action_folder(mocker) -> None:
     assert console_adapter.confirm_action.call_count >= 1
     assert console_adapter.select.call_count >= 1
 
+    sensitivity_check(text=caplog.text)
+    sensitivity_check_log(
+        caplog=caplog,
+        exc_log_result=handler_not_found_error_log_result,
+        log_level="ERROR"
+    )
+
     get_folder_name_mock.assert_called_once_with(
         service=service,
         console_adapter=console_adapter,
@@ -242,9 +282,9 @@ def test_exception_handler_not_found_and_go_action_folder(mocker) -> None:
     ],
 )
 def test_exception_by_action_handler_and_exit(
-    mocker,
-    exception,
-    expected_result,
+    mocker: MockFixture,
+    exception: GoogleDriveError,
+    expected_result: ExceptionResult,
 ) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     service = FakeGoogleDriveService()
@@ -300,9 +340,9 @@ def test_exception_by_action_handler_and_exit(
     ],
 )
 def test_exception_by_action_handler_and_retry(
-    mocker,
-    exception,
-    expected_result,
+    mocker: MockFixture,
+    exception: Union[GoogleDriveError, GoogleDrivePresentaionError],
+    expected_result: ExceptionResult,
 ) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     service = FakeGoogleDriveService()
