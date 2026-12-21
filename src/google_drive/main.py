@@ -8,6 +8,7 @@ from google_drive.presentation.user.adapter import BeaupyConsoleAdapter
 from google_drive.core.logging import create_logger
 from google_drive.presentation.handler.main import start_main_cycle
 from google_drive.presentation.user.settings import adapter_settings
+from google_drive.application.api.settings import api_settings
 from beaupy import Abort
 
 
@@ -43,6 +44,7 @@ def run() -> None:
             api_client=GoogleDriveApi(
                 drive_resource=drive_resource,
                 logger=logger,
+                settings=api_settings,
             ),
         )
 

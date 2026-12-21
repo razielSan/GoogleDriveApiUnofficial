@@ -20,6 +20,7 @@ from google_drive.infrastructure.logging.dto import (
     gd_connection_error_log_result,
 )
 from google_drive.dto.google_drive import ExceptionLogResult
+from google_drive.application.api.settings import api_settings
 from tests.test_data.safety import sensitivity_check_log, sensitivity_check
 
 
@@ -67,7 +68,7 @@ def test_error_handling_http_error(
             b"}]"
             b"}}"
         ),
-        uri=f"https://www.googleapis.com/drive/v3/files/{test_id}",
+        uri=api_settings.url + f"/{test_id}",
     )
 
     def raise_error():
@@ -84,7 +85,7 @@ def test_error_handling_http_error(
     assert "Test Message" in caplog.text
     assert "Test Location" in caplog.text
     assert "Test Location Type" in caplog.text
-    assert "https://www.googleapis.com/drive/v3/files/{file_id}" in caplog.text
+    assert api_settings.safe_url in caplog.text
     assert test_id not in caplog.text
 
     assert exc_info.value.__cause__ is error
@@ -108,7 +109,7 @@ def test_error_handling_error_details_not_found(
     error = HttpError(
         resp=response,
         content=(b"test content"),
-        uri="https://www.googleapis.com/drive/v3/files/test_id",
+        uri=api_settings.url + "/test_id",
     )
 
     def raise_error():
@@ -119,7 +120,7 @@ def test_error_handling_error_details_not_found(
     with pytest.raises(GoogleDriveNotFoundError) as exc_info:
         raise_error()
 
-    assert "https://www.googleapis.com/drive/v3/files/{file_id}" in caplog.text
+    assert api_settings.safe_url in caplog.text
     assert "message: None" in caplog.text
     assert "reason: None" in caplog.text
     assert "location: None" in caplog.text

@@ -12,21 +12,23 @@ from google_drive.infrastructure.protocol import GoogleDriveResourceProtocol
 from google_drive.presentation.exception import PydanticValidationError
 from google_drive.infrastructure.logging.safety import save_validation_errors
 from google_drive.infrastructure.logging.dto import pydantic_validation_error
+from google_drive.application.api.settings import GoogleDriveApiSettings
 
 
 class GoogleDriveApi:
     FILES = "files"
-    MIME_TYPE = "application/vnd.google-apps.folder"
 
     def __init__(
         self,
         drive_resource: Resource,
         logger: Logger,
+        settings: GoogleDriveApiSettings,
     ) -> None:
         self._drive_resource = cast(
             GoogleDriveResourceProtocol, drive_resource
         )  # notifies MyPy that the object conforms to this interface
         self._logger = logger
+        self._settings = settings
 
     def get_full_information_folders(self, name: str) -> List[Folder]:
         response = (
@@ -108,7 +110,7 @@ class GoogleDriveApi:
     def create_folder(self, name: str, parent_id: str) -> Folder:
         file_metadata = FileMetadata(
             name=name,
-            mime_type=self.MIME_TYPE,
+            mime_type=self._settings.mime_type,
             parents=[parent_id],
         )
         folder = (

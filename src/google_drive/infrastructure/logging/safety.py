@@ -1,25 +1,24 @@
 from enum import Enum
 from typing import List, Optional
-
 import re
 
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails
 
+from google_drive.application.api.settings import api_settings
+
 
 def sanitize_endpoint(url: str) ->  Optional[str]:
-    google_url = "https://www.googleapis.com/drive/v3/files"
-
     if not (
-        url.startswith(f"{google_url}?")
-        or url.startswith(f"{google_url}/")
+        url.startswith(f"{api_settings.url}?")
+        or url.startswith(f"{api_settings.url}/")
     ):
         return None
 
-    _, path = url.split("drive/v3/files")
+    _, path = url.split(api_settings.files_path)
 
-    path = "drive/v3/files" if path.startswith("?") else "drive/v3/files/{file_id}"
-    value = "drive/v3/files(.*)"
+    path = api_settings.files_path if path.startswith("?") else api_settings.safe_files_path
+    value = f"{api_settings.files_path}(.*)"
     endpoint = re.sub(value, path, url)
     return endpoint
 
