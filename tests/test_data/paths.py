@@ -1,9 +1,15 @@
 from enum import Enum
 
 
+class NameFolderTest(str, Enum):
+    TEST_NAME = "Test Folder Name"
+    REAL_NAME_FOLDER = "Emulator"
+
+
 class ActionScenarioTestPath(str, Enum):
     GET_FOLDER_NAME = "google_drive.presentation.scenario.get_folder_name"
     GET_ACTION_HANDLER = "google_drive.presentation.scenario.get_action_handler"
+    GET_TERMINAL_EXIT_ACTION = "google_drive.presentation.scenario.get_terminal_exit_action"
 
 
 class MainHandlerTestPath(str, Enum):

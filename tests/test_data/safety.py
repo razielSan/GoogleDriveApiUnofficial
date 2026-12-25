@@ -1,5 +1,6 @@
 from enum import Enum
 import re
+import logging
 
 import pytest
 from google_drive.dto.google_drive import ExceptionLogResult
@@ -32,8 +33,9 @@ def sensitivity_check(text: str) -> None:
 def sensitivity_check_log(
     caplog: pytest.LogCaptureFixture,
     exc_log_result: ExceptionLogResult,
-    log_level: str,
+    log_level: int,
 ) -> None:
+
     assert exc_log_result.code in caplog.text
     assert exc_log_result.message in caplog.text
-    assert any(record.levelname == log_level for record in caplog.records)
+    assert any(record.levelname == logging.getLevelName(log_level) for record in caplog.records)

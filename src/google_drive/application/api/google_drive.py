@@ -152,3 +152,31 @@ class GoogleDriveApi:
                 save_validation_errors(error=err),
             )
             raise PydanticValidationError from err
+
+
+    def delete_folder(self, folder_id: str) -> None:
+        self._drive_resource.files().delete(
+            fileId=folder_id,
+            supportsAllDrives=True
+        ).execute()
+
+    def get_information_folder(self, folder_id: str) -> Folder:
+        folder = (
+            self._drive_resource.files()
+            .get(
+                fileId=folder_id,
+                fields=Field.ID_NAME_PARENTS.value,
+                supportsAllDrives=True,
+            )
+            .execute()
+        )
+        try:
+            return Folder(**folder)
+        except ValidationError as err:
+            self._logger.warning(
+                "%s: %s\n%s",
+                pydantic_validation_error.code,
+                pydantic_validation_error.message,
+                save_validation_errors(error=err),
+            )
+            raise PydanticValidationError from err

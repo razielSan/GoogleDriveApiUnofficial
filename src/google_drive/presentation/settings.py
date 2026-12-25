@@ -112,3 +112,12 @@ rename_folder_scenario = ScenarioEnter(
     SUCCESS="the folder was successfully renamed",
     SEPARATOR="-" * 10,
 )
+
+delete_folder_scenario = ScenarioEnter(
+    MESSAGE="Delete Folder\n\nThe folder will be deleted\n\nContinue ?",
+    COLOR="#FFFFFF",
+    CONFIRMATION_ACTION="Confirm the action for the folder - {name}\n\nContinue ?",
+    CANCEL="the folder deletion has been cancelled",
+    SUCCESS="the folder was deleted",
+    SEPARATOR="-" * 10,
+)

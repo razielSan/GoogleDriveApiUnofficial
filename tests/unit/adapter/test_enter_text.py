@@ -1,5 +1,6 @@
 import pytest
 from pytest_mock import MockerFixture
+import logging
 
 
 from google_drive.presentation.protocol import ConsoleAdapterProtocol
@@ -56,7 +57,7 @@ def test_enter_text_adapter_error(
     sensitivity_check(text=caplog.text)
     sensitivity_check_log(
         caplog=caplog,
-        log_level="ERROR",
+        log_level=logging.ERROR,
         exc_log_result=adapter_type_error_log_result
     )
     prompt.assert_called_once_with(prompt=f"[{color}]{message}[/{color}]")
@@ -95,6 +96,6 @@ def test_enter_text_adapter_sensitive_input_error(
 
     sensitivity_check(text=caplog.text)
     sensitivity_check_log(
-        caplog=caplog,exc_log_result=adapter_type_error_log_result, log_level="ERROR"
+        caplog=caplog,exc_log_result=adapter_type_error_log_result, log_level=logging.ERROR
     )
 

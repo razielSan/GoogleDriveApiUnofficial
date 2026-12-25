@@ -131,7 +131,7 @@ def test_start_main_cycle_scenario_not_found(
     sensitivity_check_log(
         caplog=caplog,
         exc_log_result=scenario_not_found_error_log_result,
-        log_level="ERROR"
+        log_level=logging.ERROR
     )
     sensitivity_check(text=caplog.text)
     assert console_adapter.select.call_count == 2
@@ -219,6 +219,6 @@ def test_start_main_cycle_handler_error_not_found(
     sensitivity_check_log(
         caplog=caplog,
         exc_log_result=handler_error_not_found_log_result,
-        log_level="WARNING",
+        log_level=logging.WARNING,
     )
     sensitivity_check(text=caplog.text)

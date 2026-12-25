@@ -5,6 +5,7 @@ from google_drive.domain.exception import (
     GoogleDriveConnectionError,
     GoogleDriveNotFoundError,
     GoogleDrivePermissionError,
+    GoogleDriveFileNotWritableError,
     GoogleDriveError,
 )
 from google_drive.presentation.exception import (
@@ -24,7 +25,8 @@ from google_drive.presentation.dto.exception import (
     choices_empty_error,
     choices_type_error,
     adapter_type_error,
-    pydantic_validation_error
+    pydantic_validation_error,
+    gd_file_not_writable_error
 )
 from google_drive.presentation.dto.exception import ExceptionResult
 
@@ -39,6 +41,7 @@ API_EXCEPTION_DISPATCHER: Mapping[ExceptionType, ExceptionResult] = {
     GoogleDrivePermissionError: gd_permission_error,
     GoogleDriveNotFoundError: gd_not_found_error,
     GoogleDriveApiError: gd_api_error,
+    GoogleDriveFileNotWritableError: gd_file_not_writable_error
 }
 
 PRESENTATION_EXCEPTION_DISPATCHER: Mapping[ExceptionType, ExceptionResult] = {
