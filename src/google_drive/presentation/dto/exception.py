@@ -55,3 +55,8 @@ adapter_type_error = ExceptionResult(
 pydantic_validation_error = ExceptionResult(
     message="Google Drive returned an unexpected response. Please try again later.",   
 )
+
+
+gd_file_not_writable_error = ExceptionResult(
+    message="This object is protected from changes"
+)

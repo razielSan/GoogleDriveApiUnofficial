@@ -5,6 +5,7 @@ from google_drive.presentation.settings import (
     action_folder_scenario,
     create_folder_scenario,
     rename_folder_scenario,
+    delete_folder_scenario,
 )
 
 from google_drive.dto.google_drive import Folder
@@ -131,4 +132,48 @@ def rename_folder(
         message=rename_folder_scenario.CANCEL,
         color=rename_folder_scenario.COLOR,
     )
+    return ActionResult(folder=folder, next_action=FolderActionId.ACTION_FOLDER.value)
+
+
+def delete_folder(
+    folder: Folder,
+    service: GoogleDriveServiceAbstract,
+    console_adapter: ConsoleAdapterProtocol,
+) -> ActionResult:
+    console_adapter.display(
+        title="Current Folder",
+        folders=[folder],
+        message_next_display=delete_folder_scenario.SEPARATOR,
+        color_message=delete_folder_scenario.COLOR,
+    )
+    deleted = console_adapter.confirm_action(
+        text=delete_folder_scenario.MESSAGE,
+    )
+    if deleted:
+        confirm = console_adapter.confirm_action(
+            text=delete_folder_scenario.CONFIRMATION_ACTION.format(
+                name=f"{folder.parent_name}/{folder.name}"
+            )
+        )
+        if confirm:
+            previous_folder = None
+            if folder.parents:
+                previous_folder = service.get_information_folder(
+                    folder_id=folder.parents[0]
+                )
+            service.delete_folder(folder_id=folder.id)
+            console_adapter.console_print(
+                message=delete_folder_scenario.SUCCESS,
+                color=delete_folder_scenario.COLOR,
+            )
+            if previous_folder:
+                return ActionResult(
+                    folder=previous_folder,
+                    next_action=FolderActionId.ACTION_FOLDER.value,
+                )
+            return ActionResult(
+                folder=previous_folder,
+                next_action=FolderActionId.MAIN.value,
+            )
+
     return ActionResult(folder=folder, next_action=FolderActionId.ACTION_FOLDER.value)

@@ -17,6 +17,11 @@ class GoogleDriveApiProtocol(Protocol):
     def rename_folder(self, new_name: str, folder_id: str) -> Folder:
         ...
 
+    def delete_folder(self, folder_id: str) -> None:
+        ...
+
+    def get_information_folder(self, folder_id: str) -> Folder:
+        ...
 
 
 class GoogleDriveServiceAbstract(ABC):
@@ -42,4 +47,12 @@ class GoogleDriveServiceAbstract(ABC):
         new_name: str,
         folder: Folder,
     ) -> Folder:
+        ...
+
+    @abstractmethod
+    def delete_folder(self, folder_id: str) -> None:
+        ...
+
+    @abstractmethod
+    def get_information_folder(self, folder_id: str) -> Folder:
         ...

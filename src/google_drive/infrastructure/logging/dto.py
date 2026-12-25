@@ -1,3 +1,5 @@
+import logging
+
 from google_drive.dto.google_drive import ExceptionLogResult
 from google_drive.domain.exception import GoogleDriveErrorCode
 from google_drive.presentation.exception import PresentationErrorCode
@@ -18,6 +20,13 @@ gd_not_found_error_log_result = ExceptionLogResult(
 gd_permission_error_log_result = ExceptionLogResult(
     code=GoogleDriveErrorCode.GD_004.value,
     message="Google Drive access denied or quota exceeded",
+)
+
+gd_file_not_writable_error_log_result = ExceptionLogResult(
+    code=GoogleDriveErrorCode.GD_005.value,
+    message='This Google Drive file cannot be modified',
+    reason="fileNeverWritable",
+    log_level=logging.INFO
 )
 
 handler_not_found_error_log_result = ExceptionLogResult(
@@ -54,3 +63,5 @@ handler_error_not_found_log_result = ExceptionLogResult(
     code=PresentationErrorCode.P_007.value,
     message="Error handler not found"
 )
+
+

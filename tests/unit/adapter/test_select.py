@@ -1,5 +1,6 @@
 from unittest.mock import Mock
 from typing import Union, List, Type
+import logging
 
 import pytest
 
@@ -73,7 +74,7 @@ def test_select_errors(
     sensitivity_check_log(
         caplog=caplog,
         exc_log_result=result_error,
-        log_level="ERROR"
+        log_level=logging.ERROR
     )
 
 
@@ -95,7 +96,7 @@ def test_select_adapter_type_error(
     sensitivity_check_log(
         caplog=caplog,
         exc_log_result=adapter_type_error_log_result,
-        log_level="ERROR",
+        log_level=logging.ERROR,
     )
 
 

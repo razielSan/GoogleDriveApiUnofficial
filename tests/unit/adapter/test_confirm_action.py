@@ -1,3 +1,5 @@
+import logging
+
 import pytest
 from pytest_mock import MockFixture
 
@@ -42,7 +44,7 @@ def test_confirm_action_adapter_error(
     sensitivity_check(text=caplog.text)
     sensitivity_check_log(
         caplog=caplog,
-        log_level="ERROR",
+        log_level=logging.ERROR,
         exc_log_result=adapter_type_error_log_result,
     )
 
@@ -64,6 +66,6 @@ def test_confirm_action_sensetive_input(
     sensitivity_check(text=caplog.text)
     sensitivity_check_log(
         caplog=caplog,
-        log_level="ERROR",
+        log_level=logging.ERROR,
         exc_log_result=adapter_type_error_log_result,
     )

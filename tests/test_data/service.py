@@ -35,3 +35,21 @@ class FakeGoogleDriveService(GoogleDriveServiceAbstract):
         self._folders.remove(folder)
         self._folders.append(changed_folder)
         return changed_folder
+
+    def delete_folder(
+        self,
+        folder_id: str,
+    ) -> None:
+        self._folders = [folder for folder in self._folders if folder.id != folder_id]
+
+    def get_information_folder(
+        self,
+        folder_id: str,
+    ) -> Folder:
+        for folder in self._folders:
+            if folder_id == folder.id:
+                return folder
+
+
+
+

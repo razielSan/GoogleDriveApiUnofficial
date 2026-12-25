@@ -1,5 +1,6 @@
 from typing import List, Optional
 from dataclasses import dataclass
+import logging
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -38,3 +39,5 @@ class ActionResult:
 class ExceptionLogResult:
     code: str
     message: str
+    reason: Optional[str] = None
+    log_level: int = logging.ERROR

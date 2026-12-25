@@ -2,7 +2,10 @@ from typing import List
 
 from google_drive.infrastructure.decorators.error_handling import error_handling
 from google_drive.dto.google_drive import Folder
-from google_drive.application.protocol import GoogleDriveApiProtocol, GoogleDriveServiceAbstract
+from google_drive.application.protocol import (
+    GoogleDriveApiProtocol,
+    GoogleDriveServiceAbstract,
+)
 
 
 class GoogleDriveService(GoogleDriveServiceAbstract):
@@ -32,7 +35,7 @@ class GoogleDriveService(GoogleDriveServiceAbstract):
             id=folder.id,
             name=folder.name,
             parents=folder.parents,
-            parent_name=parent_name
+            parent_name=parent_name,
         )
 
     @error_handling
@@ -41,11 +44,35 @@ class GoogleDriveService(GoogleDriveServiceAbstract):
         new_name: str,
         folder: Folder,
     ) -> Folder:
-        changed_folder = self._api_client.rename_folder(new_name=new_name, folder_id=folder.id)
+        changed_folder = self._api_client.rename_folder(
+            new_name=new_name, folder_id=folder.id
+        )
         return Folder(
             id=changed_folder.id,
             name=changed_folder.name,
             parents=changed_folder.parents,
-            parent_name=folder.parent_name
+            parent_name=folder.parent_name,
         )
 
+    @error_handling
+    def delete_folder(
+        self,
+        folder_id: str,
+    ) -> None:
+        self._api_client.delete_folder(folder_id=folder_id)
+
+    @error_handling
+    def get_information_folder(self, folder_id: str) -> Folder:
+        folder = self._api_client.get_information_folder(folder_id=folder_id)
+        parent_name = None
+        if folder.parents:
+            parent_folder = self._api_client.get_information_folder(
+                folder_id=folder.parents[0]
+            )
+            parent_name = parent_folder.name
+        return Folder(
+            id=folder.id,
+            name=folder.name,
+            parents=folder.parents,
+            parent_name=parent_name,
+        )

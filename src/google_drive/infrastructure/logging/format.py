@@ -1,6 +1,8 @@
 from typing import Dict, Optional
+import logging
 
 from google_drive.infrastructure.logging.context import HttpErrorContext
+from google_drive.dto.google_drive import ExceptionLogResult
 
 
 def structure_log(context: HttpErrorContext, headers: Dict[str, Optional[str]]) -> str:
@@ -18,3 +20,17 @@ def structure_log(context: HttpErrorContext, headers: Dict[str, Optional[str]]) 
         f"location type: {context.locationType}"
     )
     return message
+
+
+def write_a_message_to_the_log(
+    logger: logging.Logger,
+    exception: ExceptionLogResult,
+    context: str = "Not context",
+) -> None:
+    logger.log(
+        exception.log_level,
+        "%s: %s\n\n%s",
+        exception.code,
+        exception.message,
+        context
+    )

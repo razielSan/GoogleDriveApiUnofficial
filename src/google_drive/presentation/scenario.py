@@ -58,9 +58,7 @@ class ActionFolderScenario:
 
         while True:
             try:
-                handler = get_action_handler(
-                    action=action_result.next_action
-                )
+                handler = get_action_handler(action=action_result.next_action)
                 if handler is None:
                     self._logger.error(
                         "%s: %s\n FolderActionId %s",
@@ -77,6 +75,7 @@ class ActionFolderScenario:
                 action = get_terminal_exit_action(
                     message=folder.next_action,
                 )
+
 
                 # Если пользователь ввел одну из кнопок выхода то выходим из сценария
                 if action:
@@ -97,7 +96,7 @@ class ActionFolderScenario:
 
                 action_result = ActionResult(
                     folder=action_result.folder,
-                    next_action=FolderActionId.ACTION_FOLDER.value
+                    next_action=FolderActionId.ACTION_FOLDER.value,
                 )
                 continue
             except (GoogleDriveError, GoogleDrivePresentaionError) as error:
@@ -111,4 +110,5 @@ class ActionFolderScenario:
                         next_action=ScenarioId.EXIT.value,
                         folder=None,
                     )
+                action_result.next_action = FolderActionId.ACTION_FOLDER.value
                 continue
