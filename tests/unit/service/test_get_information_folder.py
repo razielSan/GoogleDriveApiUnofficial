@@ -9,7 +9,7 @@ from google_drive.dto.google_drive import Folder
 @pytest.mark.unit
 def test_get_information_folder(
     mocker: MockerFixture,
-    api_client: GoogleDriveApiProtocol,
+    mock_api_client: GoogleDriveApiProtocol,
 ) -> None:
     folder = Folder(id="2", name="Tests", parents=["1"], parent_name="My folder")
     parent_folder = Folder(
@@ -18,10 +18,10 @@ def test_get_information_folder(
         parents=["0"],
         parent_name="parent name",
     )
-    get_information_folder = mocker.patch.object(api_client, "get_information_folder")
+    get_information_folder = mocker.patch.object(mock_api_client, "get_information_folder")
 
     get_information_folder.side_effect = [folder, parent_folder]
-    service = GoogleDriveService(api_client=api_client)
+    service = GoogleDriveService(api_client=mock_api_client)
 
     action_result = service.get_information_folder(folder_id=folder.id)
     assert action_result == folder
@@ -42,7 +42,7 @@ def test_get_information_folder(
 @pytest.mark.unit
 def test_get_information_folder_not_parent(
     mocker: MockerFixture,
-    api_client: GoogleDriveApiProtocol,
+    mock_api_client: GoogleDriveApiProtocol,
     folder: Folder,
 ) -> None:
     expected_folder = Folder(
@@ -51,9 +51,9 @@ def test_get_information_folder_not_parent(
         parents=folder.parents,
         parent_name=None,
     )
-    get_information_folder = mocker.patch.object(api_client, "get_information_folder")
+    get_information_folder = mocker.patch.object(mock_api_client, "get_information_folder")
 
     get_information_folder.return_value = folder
-    service = GoogleDriveService(api_client=api_client)
+    service = GoogleDriveService(api_client=mock_api_client)
     action_folder = service.get_information_folder(folder_id=folder.id)
     assert action_folder == expected_folder
