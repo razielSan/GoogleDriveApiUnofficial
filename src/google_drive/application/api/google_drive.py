@@ -13,6 +13,7 @@ from google_drive.presentation.exception import PydanticValidationError
 from google_drive.infrastructure.logging.safety import save_validation_errors
 from google_drive.infrastructure.logging.dto import pydantic_validation_error
 from google_drive.application.api.settings import GoogleDriveApiSettings
+from google_drive.infrastructure.logging.format import write_a_message_to_the_log
 
 
 class GoogleDriveApi:
@@ -49,11 +50,10 @@ class GoogleDriveApi:
             try:
                 folder_object = Folder(**folder)
             except ValidationError as err:
-                self._logger.warning(
-                    "%s: %s\n%s",
-                    pydantic_validation_error.code,
-                    pydantic_validation_error.message,
-                    save_validation_errors(error=err),
+                write_a_message_to_the_log(
+                    logger=self._logger,
+                    exception=pydantic_validation_error,
+                    context=str(save_validation_errors(error=err)),
                 )
             else:
                 parents_objects = folder_object.parents
@@ -97,11 +97,10 @@ class GoogleDriveApi:
             try:
                 folder = FolderName(**response)
             except ValidationError as err:
-                self._logger.warning(
-                    "%s: %s\n%s",
-                    pydantic_validation_error.code,
-                    pydantic_validation_error.message,
-                    save_validation_errors(error=err),
+                write_a_message_to_the_log(
+                    logger=self._logger,
+                    exception=pydantic_validation_error,
+                    context=str(save_validation_errors(error=err)),
                 )
             else:
                 folders[folder.id] = folder.name
@@ -124,11 +123,10 @@ class GoogleDriveApi:
         try:
             return Folder(**folder)
         except ValidationError as err:
-            self._logger.warning(
-                "%s: %s\n%s",
-                pydantic_validation_error.code,
-                pydantic_validation_error.message,
-                save_validation_errors(error=err),
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=pydantic_validation_error,
+                context=str(save_validation_errors(error=err)),
             )
             raise PydanticValidationError from err
 
@@ -145,19 +143,16 @@ class GoogleDriveApi:
         try:
             return Folder(**folder)
         except ValidationError as err:
-            self._logger.warning(
-                "%s: %s\n%s",
-                pydantic_validation_error.code,
-                pydantic_validation_error.message,
-                save_validation_errors(error=err),
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=pydantic_validation_error,
+                context=str(save_validation_errors(error=err)),
             )
             raise PydanticValidationError from err
 
-
     def delete_folder(self, folder_id: str) -> None:
         self._drive_resource.files().delete(
-            fileId=folder_id,
-            supportsAllDrives=True
+            fileId=folder_id, supportsAllDrives=True
         ).execute()
 
     def get_information_folder(self, folder_id: str) -> Folder:
@@ -173,10 +168,9 @@ class GoogleDriveApi:
         try:
             return Folder(**folder)
         except ValidationError as err:
-            self._logger.warning(
-                "%s: %s\n%s",
-                pydantic_validation_error.code,
-                pydantic_validation_error.message,
-                save_validation_errors(error=err),
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=pydantic_validation_error,
+                context=str(save_validation_errors(error=err)),
             )
             raise PydanticValidationError from err

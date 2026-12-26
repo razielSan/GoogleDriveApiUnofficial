@@ -21,6 +21,16 @@ class ScenarioSelect:
 
 
 @dataclass
+class ScenarioSelectEM:
+    MESSAGE: str
+    EXIT_MESSAGE: str
+    COLOR: str
+    CHOICES: List[str]
+    POINTER: str
+    SEPARATOR: str
+
+
+@dataclass
 class ScenarioEnter:
     MESSAGE: str
     COLOR: str
@@ -66,8 +76,9 @@ find_folder_scenario = ScenarioFindFolder(
 )
 
 
-main_scenario = ScenarioSelect(
+main_scenario = ScenarioSelectEM(
     MESSAGE="Select an action",
+    EXIT_MESSAGE="Exiting the app was successful",
     CHOICES=[
         ScenarioId.FIND_FOLDER.value,
         ScenarioId.EXIT.value,

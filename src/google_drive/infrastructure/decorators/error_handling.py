@@ -53,11 +53,10 @@ def error_handling(func: Callable[P, R]) -> Callable[P, R]:
             )
 
             if err.status_code == 404:
-                logger.error(
-                    "%s: %s:\n%s",
-                    gd_not_found_error_log_result.code,
-                    gd_not_found_error_log_result.message,
-                    context_message,
+                write_a_message_to_the_log(
+                    logger=logger,
+                    exception=gd_not_found_error_log_result,
+                    context=context_message
                 )
                 raise GoogleDriveNotFoundError from err
 
@@ -68,27 +67,24 @@ def error_handling(func: Callable[P, R]) -> Callable[P, R]:
                         exception=gd_file_not_writable_error_log_result,
                         context=context_message,
                     )
-                    raise GoogleDriveFileNotWritableError from err               
-                logger.error(
-                    "%s: %s:\n%s",
-                    gd_permission_error_log_result.code,
-                    gd_permission_error_log_result.message,
-                    context_message,
-                )
+                    raise GoogleDriveFileNotWritableError from err  
+                write_a_message_to_the_log(
+                    logger=logger,
+                    exception=gd_permission_error_log_result,
+                    context=context_message
+                )             
                 raise GoogleDrivePermissionError from err
-            logger.error(
-                "%s: %s:\n%s",
-                gd_api_error_log_result.code,
-                gd_api_error_log_result.message,
-                context_message,
+            write_a_message_to_the_log(
+                logger=logger,
+                exception=gd_api_error_log_result,
+                context=context_message
             )
             raise GoogleDriveApiError from err
 
         except (ssl.SSLError, socket.timeout, ConnectionError) as err:
-            logger.error(
-                "%s: %s",
-                gd_connection_error_log_result.code,
-                gd_connection_error_log_result.message,
+            write_a_message_to_the_log(
+                logger=logger,
+                exception=gd_connection_error_log_result,
             )
             raise GoogleDriveConnectionError from err
 

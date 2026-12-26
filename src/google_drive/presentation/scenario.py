@@ -18,7 +18,7 @@ from google_drive.presentation.handler.ger_folder_name import get_folder_name
 from google_drive.presentation.utils.error import handle_scenario_error
 from google_drive.presentation.dto.exception import handler_not_found_error
 from google_drive.infrastructure.logging.dto import handler_not_found_error_log_result
-
+from google_drive.infrastructure.logging.format import write_a_message_to_the_log
 
 class ActionFolderScenario:
     def __init__(
@@ -60,11 +60,10 @@ class ActionFolderScenario:
             try:
                 handler = get_action_handler(action=action_result.next_action)
                 if handler is None:
-                    self._logger.error(
-                        "%s: %s\n FolderActionId %s",
-                        handler_not_found_error_log_result.code,
-                        handler_not_found_error_log_result.message,
-                        action_result.next_action,
+                    write_a_message_to_the_log(
+                        logger=self._logger,
+                        exception=handler_not_found_error_log_result,
+                        context=f"FolderActionId: {action_result.next_action}"
                     )
                     raise HandlerNotFoundError
                 folder = handler(

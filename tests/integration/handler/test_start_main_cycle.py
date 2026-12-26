@@ -59,7 +59,7 @@ def test_start_main_cycle_exit_after_select(
         pointer=main_scenario.POINTER,
     )
     console_adapter.console_print.assert_any_call(
-        message="Exiting the app was successful", color="yellow"
+        message=main_scenario.EXIT_MESSAGE, color=main_scenario.COLOR
     )
 
 
@@ -89,7 +89,7 @@ def test_start_main_cycle_one_cycle(
 
     mock_get_folder_name.assert_called()
     console_adapter.console_print.assert_any_call(
-        message="Exiting the app was successful", color="yellow"
+        message=main_scenario.EXIT_MESSAGE, color=main_scenario.COLOR
     )
     console_adapter.select.assert_any_call(
         choices=main_scenario.CHOICES,
@@ -125,7 +125,7 @@ def test_start_main_cycle_scenario_not_found(
         message=scenario_not_found_error.message, color=scenario_not_found_error.color
     )
     console_adapter.console_print.assert_any_call(
-        message="Exiting the app was successful", color="yellow"
+        message=main_scenario.EXIT_MESSAGE, color=main_scenario.COLOR
     )
 
     sensitivity_check_log(
@@ -174,7 +174,7 @@ def test_start_main_cycle_presentation_exceptions(
     )
     assert console_adapter.select.call_count == 2
     console_adapter.console_print.assert_any_call(
-        message="Exiting the app was successful", color="yellow"
+        message=main_scenario.EXIT_MESSAGE, color=main_scenario.COLOR
     )
 
 
@@ -219,6 +219,6 @@ def test_start_main_cycle_handler_error_not_found(
     sensitivity_check_log(
         caplog=caplog,
         exc_log_result=handler_error_not_found_log_result,
-        log_level=logging.WARNING,
+        log_level=handler_error_not_found_log_result.log_level,
     )
     sensitivity_check(text=caplog.text)

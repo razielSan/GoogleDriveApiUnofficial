@@ -61,7 +61,8 @@ pydantic_validation_error = ExceptionLogResult(
 
 handler_error_not_found_log_result = ExceptionLogResult(
     code=PresentationErrorCode.P_007.value,
-    message="Error handler not found"
+    message="Error handler not found",
+    log_level=logging.WARNING
 )
 
 

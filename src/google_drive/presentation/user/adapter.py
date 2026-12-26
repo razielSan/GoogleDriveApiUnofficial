@@ -20,6 +20,7 @@ from google_drive.infrastructure.logging.dto import (
     choices_empty_error_log_result,
     adapter_type_error_log_result,
 )
+from google_drive.infrastructure.logging.format import write_a_message_to_the_log
 
 
 class BeaupyConsoleAdapter:
@@ -42,32 +43,31 @@ class BeaupyConsoleAdapter:
         pointer: str = ">",
     ) -> str:
         if not isinstance(choices, Sequence) or isinstance(choices, (str, bytes)):
-            self._logger.error(
-                "%s: %s\nExpected Types Sequence[str]\nReceived Type: %s",
-                choices_type_error_log_result.code,
-                choices_type_error_log_result.message,
-                type(choices).__name__,
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=choices_type_error_log_result,
+                context=f"Expected Types Sequence[str]\nReceived Type: {type(choices).__name__}",
             )
             raise ChoicesTypeError
 
         if not choices:
-            self._logger.error(
-                "%s: %s\nExpected Type: Sequence[str]\nReceived Type: %s",
-                choices_empty_error_log_result.code,
-                choices_empty_error_log_result.message,
-                type(choices).__name__,
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=choices_empty_error_log_result,
+                context=f"Expected Type: Sequence[str]\nReceived Type: {type(choices).__name__}",
             )
             raise ChoicesEmptyError
 
         if not all(isinstance(choice, str) for choice in choices):
-            types_elements =  ", ".join(sorted({type(element).__name__ for element in choices}))
+            types_elements = ", ".join(
+                sorted({type(element).__name__ for element in choices})
+            )
             types_elements = f"Sequence[{types_elements}]"
 
-            self._logger.error(
-                "%s: %s\nExpected Type: Sequence[str]\nReceived Type: %s",
-                choices_type_error_log_result.code,
-                choices_type_error_log_result.message,
-                types_elements
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=choices_type_error_log_result,
+                context=f"Expected Type: Sequence[str]\nReceived Type: {types_elements}",
             )
             raise ChoicesTypeError
 
@@ -84,11 +84,10 @@ class BeaupyConsoleAdapter:
             pagination=True,
         )
         if not isinstance(choiced, str):
-            self._logger.error(
-                "%s: %s\nExpected Type: str\nReceived Type: %s",
-                adapter_type_error_log_result.code,
-                adapter_type_error_log_result.message,
-                type(choiced).__name__,
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=adapter_type_error_log_result,
+                context=f"Expected Type: str\nReceived Type: {type(choiced).__name__}",
             )
             raise AdapterTypeError
 
@@ -104,12 +103,12 @@ class BeaupyConsoleAdapter:
                 prompt=f"[{color}]{message}[/{color}]",
             )
             if not isinstance(text, str):
-                self._logger.error(
-                    "%s: %s\nExpected Type: str\nReceived Type: %s",
-                    adapter_type_error_log_result.code,
-                    adapter_type_error_log_result.message,
-                    type(text).__name__,
+                write_a_message_to_the_log(
+                    logger=self._logger,
+                    exception=adapter_type_error_log_result,
+                    context=f"Expected Type: str\nReceived Type: {type(text).__name__}",
                 )
+
                 raise AdapterTypeError
             if text:
                 return text
@@ -167,11 +166,10 @@ class BeaupyConsoleAdapter:
         action = confirm(text)
 
         if not isinstance(action, bool):
-            self._logger.error(
-                "%s: %s\nExpected Type: bool\nReceived Type: %s",
-                adapter_type_error_log_result.code,
-                adapter_type_error_log_result.message,
-                type(action).__name__,
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=adapter_type_error_log_result,
+                context=f"Expected Type: bool\nReceived Type: {type(action).__name__}"
             )
             raise AdapterTypeError
 

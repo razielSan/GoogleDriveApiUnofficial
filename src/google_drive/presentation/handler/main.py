@@ -15,6 +15,7 @@ from google_drive.infrastructure.logging.dto import (
     handler_error_not_found_log_result,
 )
 from google_drive.presentation.dto.exception import handler_error_not_found
+from google_drive.infrastructure.logging.format import write_a_message_to_the_log
 
 
 def start_main_cycle(
@@ -35,17 +36,16 @@ def start_main_cycle(
             )
             if message == ScenarioId.EXIT.value:
                 console_adapter.console_print(
-                    message="Exiting the app was successful", color="yellow"
+                    message=main_scenario.EXIT_MESSAGE, color=main_scenario.COLOR
                 )
                 return
             selected_scenario = get_scenario(scenario_id=message)
 
             if selected_scenario is None:
-                logger.error(
-                    "%s: %s\nScenario ID: %s",
-                    scenario_not_found_error_log_result.code,
-                    scenario_not_found_error_log_result.message,
-                    message,
+                write_a_message_to_the_log(
+                    logger=logger,
+                    exception=scenario_not_found_error_log_result,
+                    context=f"Scenario ID: {message}"
                 )
                 raise ScenarioNotFoundError
             scenario = selected_scenario(
@@ -56,19 +56,18 @@ def start_main_cycle(
             action = scenario.run()
             if action.next_action == ScenarioId.EXIT.value:
                 console_adapter.console_print(
-                    message="Exiting the app was successful",
-                    color="yellow",
+                    message=main_scenario.EXIT_MESSAGE,
+                    color=main_scenario.COLOR,
                 )
                 return
         except GoogleDrivePresentaionError as err:
             try:
                 exc = handle_scenario_error(error=err)
             except HandlerErrorNotFoundError:
-                logger.warning(
-                    "%s: %s\nHandler Error %s: was not found",
-                    handler_error_not_found_log_result.code,
-                    handler_error_not_found_log_result.message,
-                    type(err).__name__,
+                write_a_message_to_the_log(
+                    logger=logger,
+                    exception=handler_error_not_found_log_result,
+                    context=f"Handler Error {type(err).__name__}: was not found"
                 )
                 exc = handler_error_not_found
 
