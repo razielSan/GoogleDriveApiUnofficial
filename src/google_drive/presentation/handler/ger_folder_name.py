@@ -31,7 +31,7 @@ def get_folder_name(
             choices = [
                 f"{index}. {choice.parent_name or '-' }/{choice.name}"
                 for index, choice in enumerate(folders, start=1)
-            ] + find_folder_scenario.CHOICES
+            ] + list(find_folder_scenario.CHOICES)
 
             console_adapter.display(
                 title="Found Folders",

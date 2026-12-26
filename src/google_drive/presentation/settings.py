@@ -1,4 +1,4 @@
-from typing import List
+from typing import Tuple
 from dataclasses import dataclass
 from enum import Enum
 
@@ -11,26 +11,26 @@ class ScenarioId(str, Enum):
     EXIT = "exit"
 
 
-@dataclass
+@dataclass(frozen=True)
 class ScenarioSelect:
     MESSAGE: str
     COLOR: str
-    CHOICES: List[str]
+    CHOICES: Tuple[str, ...]
     POINTER: str
     SEPARATOR: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class ScenarioSelectEM:
     MESSAGE: str
     EXIT_MESSAGE: str
     COLOR: str
-    CHOICES: List[str]
+    CHOICES: Tuple[str, ...]
     POINTER: str
     SEPARATOR: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class ScenarioEnter:
     MESSAGE: str
     COLOR: str
@@ -40,7 +40,7 @@ class ScenarioEnter:
     CONFIRMATION_ACTION: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class ScenarioEnterCT:
     MESSAGE: str
     COLOR: str
@@ -51,12 +51,12 @@ class ScenarioEnterCT:
     CONFIRMATION_TRANSITION: str
 
 
-@dataclass
+@dataclass(frozen=True)
 class ScenarioFindFolder:
     ENTER_FOLDER_MESSAGE: str
     SELECT_FOLDER_MESSAGE: str
     NOT_FOUND_FOLDER_MESSAGE: str
-    CHOICES: List[str]
+    CHOICES: Tuple[str, ...]
     COLOR: str
     SEPARATOR: str
     POINTER: str
@@ -66,10 +66,10 @@ find_folder_scenario = ScenarioFindFolder(
     ENTER_FOLDER_MESSAGE="Folder Search\n\nEnter the folder name",
     SELECT_FOLDER_MESSAGE="Select a folder",
     NOT_FOUND_FOLDER_MESSAGE="Folder {name}: was not found",
-    CHOICES=[
+    CHOICES=(
         FolderActionId.MAIN.value,
         ScenarioId.EXIT.value,
-    ],
+    ),
     COLOR="#FFFFFF",
     SEPARATOR="-" * 10,
     POINTER=">",
@@ -79,10 +79,10 @@ find_folder_scenario = ScenarioFindFolder(
 main_scenario = ScenarioSelectEM(
     MESSAGE="Select an action",
     EXIT_MESSAGE="Exiting the app was successful",
-    CHOICES=[
+    CHOICES=(
         ScenarioId.FIND_FOLDER.value,
         ScenarioId.EXIT.value,
-    ],
+    ),
     POINTER=">",
     SEPARATOR="-" * 10,
     COLOR="#FFFFFF",
@@ -101,14 +101,14 @@ create_folder_scenario = ScenarioEnterCT(
 
 action_folder_scenario = ScenarioSelect(
     MESSAGE="Action folder",
-    CHOICES=[
+    CHOICES=(
         FolderActionId.CREATE_FOLDER.value,
         FolderActionId.ADD_CONTENT.value,
         FolderActionId.RENAME_FOLDER.value,
         FolderActionId.DELETE_FOLDER.value,
         FolderActionId.MAIN.value,
         ScenarioId.EXIT.value,
-    ],
+    ),
     POINTER=">",
     SEPARATOR="-" * 10,
     COLOR="#FFFFFF",
