@@ -1,8 +1,30 @@
+from enum import Enum
 from typing import List, Optional
 from dataclasses import dataclass
 import logging
 
 from pydantic import BaseModel, ConfigDict, Field
+
+
+class FieldFolderContent(str, Enum):
+    NEXT_PAGE_TOKEN = "nextPageToken"
+
+
+class FolderContent(BaseModel):
+    id: str
+    name: str
+    mime_type: str = Field(alias="mimeType")
+    size: Optional[str] = None
+
+    model_config = ConfigDict(
+        extra="forbid",
+        populate_by_name=True
+    )
+
+class FolderContentPage(BaseModel):
+    files: List[FolderContent]
+    next_page_token: Optional[str] = None
+
 
 
 class Folder(BaseModel):

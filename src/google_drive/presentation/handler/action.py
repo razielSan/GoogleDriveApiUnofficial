@@ -6,10 +6,12 @@ from google_drive.presentation.settings import (
     create_folder_scenario,
     rename_folder_scenario,
     delete_folder_scenario,
+    show_content_folder_scenario,
 )
 
 from google_drive.dto.google_drive import Folder
 from google_drive.presentation.event import FolderActionId
+from google_drive.presentation.utils.show import show_information_about_the_amount_of_content
 
 
 def action_folder(
@@ -176,4 +178,27 @@ def delete_folder(
                 next_action=FolderActionId.MAIN.value,
             )
 
+    return ActionResult(folder=folder, next_action=FolderActionId.ACTION_FOLDER.value)
+
+
+def show_content_folder(
+    folder: Folder,
+    service: GoogleDriveServiceAbstract,
+    console_adapter: ConsoleAdapterProtocol,
+) -> ActionResult:
+    console_adapter.display(
+        title="Current Folder",
+        folders=[folder],
+        message_next_display=show_content_folder_scenario.MESSAGE,
+        color_message=show_content_folder_scenario.COLOR,
+    )
+    folders = service.get_folder_contents(folder_id=folder.id)
+    console_adapter.display_folder_contents(
+        folders=folders
+    )
+    console_adapter.console_print(
+        message=show_information_about_the_amount_of_content(
+            folders=folders
+        )
+    )
     return ActionResult(folder=folder, next_action=FolderActionId.ACTION_FOLDER.value)

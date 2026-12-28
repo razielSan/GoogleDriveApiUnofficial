@@ -17,4 +17,5 @@ class Field(str, Enum):
     ID_NAME =  "id, name"
     ID_NAME_PARENTS = "id, name, parents"
     FILES_ID_NAME_PARENTS = "files(id, name,parents)"
+    FOLDER_CONTENTS ="nextPageToken, files(id, name, mimeType, size)"
     

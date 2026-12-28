@@ -1,10 +1,9 @@
 from typing import List, Optional
 
-from google_drive.application.protocol import GoogleDriveServiceAbstract
 from google_drive.dto.google_drive import Folder
 
 
-class FakeGoogleDriveService(GoogleDriveServiceAbstract):
+class FakeGoogleDriveService:
     def __init__(
         self,
         folders: Optional[List[Folder]] = None,
@@ -49,7 +48,3 @@ class FakeGoogleDriveService(GoogleDriveServiceAbstract):
         for folder in self._folders:
             if folder_id == folder.id:
                 return folder
-
-
-
-

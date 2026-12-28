@@ -3,7 +3,7 @@ from enum import Enum
 
 class NameFolderTest(str, Enum):
     TEST_NAME = "Test Folder Name"
-    REAL_NAME_FOLDER = "Emulator"
+    REAL_NAME_FOLDER = "Test Data"
 
 
 class ActionScenarioTestPath(str, Enum):

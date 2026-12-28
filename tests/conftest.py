@@ -1,4 +1,5 @@
 import logging
+from typing import Generator
 
 from rich.console import Console
 import pytest
@@ -6,6 +7,7 @@ from googleapiclient.discovery import build
 from googleapiclient.errors import HttpError
 from pytest_mock import MockerFixture
 
+from google_drive.dto.google_drive import Folder
 from google_drive.presentation.user.adapter import BeaupyConsoleAdapter
 from google_drive.presentation.protocol import ConsoleAdapterProtocol
 from google_drive.application.protocol import GoogleDriveApiProtocol
@@ -60,9 +62,9 @@ def mock_api_client(
 
 
 @pytest.fixture
-def test_folder(
+def deleted_folder(
     api_client: GoogleDriveApi,
-):
+) -> Generator[Folder, None, None]:
     folders = api_client.get_full_information_folders(
         name=NameFolderTest.REAL_NAME_FOLDER.value,
     )
@@ -71,9 +73,22 @@ def test_folder(
         name=NameFolderTest.TEST_NAME.value,
         parent_id=folder.id,
     )
+    created_folder.parent_name = folder.name
     yield created_folder
     try:
         api_client.delete_folder(folder_id=created_folder.id)
     except HttpError as err:
         if err.resp.status != 404:
             raise
+
+
+@pytest.fixture(scope="session")
+def test_folder(
+    api_client: GoogleDriveApi,
+) -> Folder:
+    folders = api_client.get_full_information_folders(
+        name=NameFolderTest.REAL_NAME_FOLDER.value,
+    )
+    folder = folders[0]
+    return folder
+

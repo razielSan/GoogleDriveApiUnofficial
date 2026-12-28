@@ -12,6 +12,13 @@ class ScenarioId(str, Enum):
 
 
 @dataclass(frozen=True)
+class ScenarioShow:
+    MESSAGE: str
+    COLOR: str
+    SEPARATOR: str
+
+
+@dataclass(frozen=True)
 class ScenarioSelect:
     MESSAGE: str
     COLOR: str
@@ -102,6 +109,7 @@ create_folder_scenario = ScenarioEnterCT(
 action_folder_scenario = ScenarioSelect(
     MESSAGE="Action folder",
     CHOICES=(
+        FolderActionId.SHOW_CONTENT_FOLDER.value,
         FolderActionId.CREATE_FOLDER.value,
         FolderActionId.ADD_CONTENT.value,
         FolderActionId.RENAME_FOLDER.value,
@@ -130,5 +138,11 @@ delete_folder_scenario = ScenarioEnter(
     CONFIRMATION_ACTION="Confirm the action for the folder - {name}\n\nContinue ?",
     CANCEL="the folder deletion has been cancelled",
     SUCCESS="the folder was deleted",
+    SEPARATOR="-" * 10,
+)
+
+show_content_folder_scenario = ScenarioShow(
+    MESSAGE="the contents of the folder",
+    COLOR="#FFFFFF",
     SEPARATOR="-" * 10,
 )

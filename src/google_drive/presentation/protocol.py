@@ -1,6 +1,6 @@
 from typing import Protocol, Sequence
 
-from google_drive.dto.google_drive import Folder
+from google_drive.dto.google_drive import Folder, FolderContentPage
 
 
 class ConsoleAdapterProtocol(Protocol):
@@ -47,5 +47,13 @@ class ConsoleAdapterProtocol(Protocol):
         folders: Sequence[Folder],
         message_next_display: str,
         color_message: str,
+    ) -> None:
+        ...
+
+
+    def display_folder_contents(
+        self,
+        folders: FolderContentPage,
+        title: str = "Current Folder\n\nFirst Page",
     ) -> None:
         ...

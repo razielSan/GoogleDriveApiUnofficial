@@ -7,5 +7,6 @@ class FolderActionId(str, Enum):
     CREATE_FOLDER = "create folder"
     ADD_CONTENT = "add content"
     RENAME_FOLDER = "rename folder"
+    SHOW_CONTENT_FOLDER = "show content folder"
     DELETE_FOLDER = "delete folder"
     MAIN = "main menu"
