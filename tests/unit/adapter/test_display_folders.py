@@ -8,10 +8,9 @@ from google_drive.presentation.user.settings import adapter_settings
 
 
 @pytest.mark.unit
-def test_display_folders_contract() -> None:
+def test_display_folders_contract(logger: logging.Logger) -> None:
     title = "Test"
     console = Console(record=True)
-    logger = logging.getLogger()
     folder = Folder(id="1", name="test", parents=["0"], parent_name="my disk")
 
     adapter = BeaupyConsoleAdapter(

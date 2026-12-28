@@ -26,6 +26,7 @@ from google_drive.presentation.exception import (
     AdapterTypeError,
     PydanticValidationError,
     GoogleDrivePresentaionError,
+    
 )
 from google_drive.presentation.dto.exception import (
     gd_api_error,
@@ -211,11 +212,11 @@ def test_exception_handler_not_found_and_return_main_menu(
 def test_exception_handler_not_found_and_go_action_folder(
     mocker: MockFixture,
     caplog: pytest.LogCaptureFixture,
+    logger: logging.Logger,
 ) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
-    logger = logging.getLogger()
 
     # get_folder_name
     get_folder_name_mock = mocker.patch(
@@ -289,11 +290,11 @@ def test_exception_by_action_handler_and_exit(
     mocker: MockFixture,
     exception: GoogleDriveError,
     expected_result: ExceptionResult,
+    logger: logging.Logger,
 ) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
-    logger = logging.getLogger()
 
     # get_folder_name
     get_folder_name_mock = mocker.patch(
@@ -347,11 +348,11 @@ def test_exception_by_action_handler_and_retry(
     mocker: MockFixture,
     exception: Union[GoogleDriveError, GoogleDrivePresentaionError],
     expected_result: ExceptionResult,
+    logger: logging.Logger,
 ) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
-    logger = logging.getLogger()
 
     # get_folder_name
     get_folder_name_mock = mocker.patch(
@@ -403,9 +404,10 @@ def test_exception_by_action_handler_and_retry(
     ],
 )
 def test_exception_by_second_try_cycle(
+    exception: Union[GoogleDriveError, GoogleDrivePresentaionError],
+    expected_result: ExceptionResult,
+    logger: logging.Logger,
     mocker: MockFixture,
-    exception,
-    expected_result
 ) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     start_action = ActionResult(
@@ -415,7 +417,6 @@ def test_exception_by_second_try_cycle(
 
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
-    logger = logging.getLogger()
 
     # get_folder_name
     get_folder_name = mocker.patch(
@@ -431,6 +432,7 @@ def test_exception_by_second_try_cycle(
             raise exception
 
         return original_func(*args, **kwargs)
+
     get_action_handler = mocker.patch(
         ActionScenarioTestPath.GET_ACTION_HANDLER.value,
         side_effect=custom_side_effect,
@@ -461,13 +463,12 @@ def test_exception_by_second_try_cycle(
             call(action=start_expected_action_result),
             call(action=FolderActionId.ACTION_FOLDER.value),
         ],
-        any_order=False
+        any_order=False,
     )
     get_folder_name.assert_any_call(
         service=service,
         console_adapter=console_adapter,
     )
-
 
 
 @pytest.mark.integration
@@ -479,9 +480,10 @@ def test_exception_by_second_try_cycle(
     ],
 )
 def test_exception_by_second_try_cycle_and_exit(
+    exception: GoogleDriveError,
+    expected_result: ExceptionResult,
+    logger: logging.Logger,
     mocker: MockFixture,
-    exception,
-    expected_result
 ) -> None:
     folder = Folder(id="1", name="Test", parents=["0"], parent_name="My disk")
     start_action = ActionResult(
@@ -491,7 +493,6 @@ def test_exception_by_second_try_cycle_and_exit(
 
     service = FakeGoogleDriveService()
     console_adapter = Mock(spec=ConsoleAdapterProtocol)
-    logger = logging.getLogger()
 
     # get_folder_name
     get_folder_name = mocker.patch(
@@ -505,7 +506,6 @@ def test_exception_by_second_try_cycle_and_exit(
         ActionScenarioTestPath.GET_ACTION_HANDLER.value,
         side_effect=exception,
     )
-
 
     scenario = ActionFolderScenario(
         service=service,

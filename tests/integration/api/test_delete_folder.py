@@ -9,12 +9,12 @@ from google_drive.dto.google_drive import Folder
 @pytest.mark.integration
 def test_delete_folder(
     api_client: GoogleDriveApiProtocol,
-    test_folder: Folder,
+    deleted_folder: Folder,
 ):
-    api_client.delete_folder(folder_id=test_folder.id)
+    api_client.delete_folder(folder_id=deleted_folder.id)
 
     with pytest.raises(HttpError) as exc_info:
-        api_client.get_information_folder(folder_id=test_folder.id)
+        api_client.get_information_folder(folder_id=deleted_folder.id)
 
     assert exc_info.value.resp.status == 404
 

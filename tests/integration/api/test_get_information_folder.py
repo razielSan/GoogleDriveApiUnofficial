@@ -11,8 +11,11 @@ def test_get_information_folder(
     api_client: GoogleDriveApiProtocol,
     test_folder: Folder,
 )-> None:
-    result_folder = api_client.get_information_folder(folder_id=test_folder.id)
-    assert test_folder == result_folder
+    folder = api_client.get_information_folder(folder_id=test_folder.id)
+    assert folder.id == test_folder.id
+    assert folder.name == test_folder.name
+    assert folder.parents == test_folder.parents
+    assert folder.parent_name is None
 
 
 @pytest.mark.api

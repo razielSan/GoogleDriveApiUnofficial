@@ -1,7 +1,7 @@
 from typing import Protocol, List, Dict
 from abc import ABC, abstractmethod
 
-from google_drive.dto.google_drive import Folder
+from google_drive.dto.google_drive import Folder, FolderContentPage
 
 
 class GoogleDriveApiProtocol(Protocol):
@@ -21,6 +21,13 @@ class GoogleDriveApiProtocol(Protocol):
         ...
 
     def get_information_folder(self, folder_id: str) -> Folder:
+        ...
+
+    def get_folder_contents(
+        self,
+        folder_id: str,
+        page_size: int = 1000,
+    ) -> FolderContentPage:
         ...
 
 
@@ -55,4 +62,8 @@ class GoogleDriveServiceAbstract(ABC):
 
     @abstractmethod
     def get_information_folder(self, folder_id: str) -> Folder:
+        ...
+
+    @abstractmethod
+    def get_folder_contents(self, folder_id: str) -> FolderContentPage:
         ...

@@ -18,7 +18,9 @@ def test_get_information_folder(
         parents=["0"],
         parent_name="parent name",
     )
-    get_information_folder = mocker.patch.object(mock_api_client, "get_information_folder")
+    get_information_folder = mocker.patch.object(
+        mock_api_client, "get_information_folder"
+    )
 
     get_information_folder.side_effect = [folder, parent_folder]
     service = GoogleDriveService(api_client=mock_api_client)
@@ -51,7 +53,10 @@ def test_get_information_folder_not_parent(
         parents=folder.parents,
         parent_name=None,
     )
-    get_information_folder = mocker.patch.object(mock_api_client, "get_information_folder")
+    get_information_folder = mocker.patch.object(
+        mock_api_client,
+        "get_information_folder",
+    )
 
     get_information_folder.return_value = folder
     service = GoogleDriveService(api_client=mock_api_client)

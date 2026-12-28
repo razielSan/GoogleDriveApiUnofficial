@@ -100,7 +100,6 @@ def test_error_handling_http_error(
     assert test_id not in caplog.text
 
     assert exc_info.value.__cause__ is error
-    print(error_result.log_level)
     sensitivity_check_log(
         caplog=caplog,
         exc_log_result=error_result,

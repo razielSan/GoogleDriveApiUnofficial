@@ -6,7 +6,8 @@ from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 
-from google_drive.dto.google_drive import Folder
+from google_drive.application.api.settings import api_settings
+from google_drive.dto.google_drive import Folder, FolderContentPage
 from google_drive.presentation.event import FolderActionId
 from google_drive.presentation.settings import ScenarioId
 from google_drive.presentation.exception import (
@@ -169,7 +170,7 @@ class BeaupyConsoleAdapter:
             write_a_message_to_the_log(
                 logger=self._logger,
                 exception=adapter_type_error_log_result,
-                context=f"Expected Type: bool\nReceived Type: {type(action).__name__}"
+                context=f"Expected Type: bool\nReceived Type: {type(action).__name__}",
             )
             raise AdapterTypeError
 
@@ -188,3 +189,40 @@ class BeaupyConsoleAdapter:
             message=message_next_display,
             color=color_message,
         )
+
+    def display_folder_contents(
+        self,
+        folders: FolderContentPage,
+        title: str = "Current Folder\n\nFirst Page",
+        limit: int = 10,
+        empty_value: str = "-",
+    ) -> None:
+        table = Table(
+            title=title,
+        )
+
+        table.add_column("Name", style="cyan")
+        table.add_column("Type", style="green")
+        table.add_column("Size", style="dim")
+        table.add_column("ID", style="blue")
+        for content in folders.files[0:limit]:
+            type_folder = (
+                "folder"
+                if content.mime_type == api_settings.mime_type_folder
+                else content.mime_type
+            )
+
+            table.add_row(
+                content.name,
+                type_folder,
+                content.size if content.size else empty_value,
+                content.id,
+            )
+        if not folders.files:
+            table.add_row(
+                empty_value,
+                empty_value,
+                empty_value,
+                empty_value,
+            )
+        self._console.print(table)

@@ -7,8 +7,7 @@ from google_drive.presentation.user.settings import adapter_settings
 
 
 @pytest.mark.unit
-def test_display_controls_success() -> None:
-    logger = logging.getLogger()
+def test_display_controls_success(logger: logging.Logger) -> None:
 
     console = Console(record=True)
     border_style = "#FFFFFF"

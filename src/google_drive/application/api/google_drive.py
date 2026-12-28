@@ -6,7 +6,13 @@ from googleapiclient.discovery import Resource
 from pydantic import ValidationError
 
 from google_drive.application.api.query import QueryApi, Field
-from google_drive.dto.google_drive import Folder, FolderName
+from google_drive.dto.google_drive import (
+    Folder,
+    FolderName,
+    FolderContent,
+    FolderContentPage,
+    FieldFolderContent,
+)
 from google_drive.dto.google_drive import FileMetadata
 from google_drive.infrastructure.protocol import GoogleDriveResourceProtocol
 from google_drive.presentation.exception import PydanticValidationError
@@ -109,7 +115,7 @@ class GoogleDriveApi:
     def create_folder(self, name: str, parent_id: str) -> Folder:
         file_metadata = FileMetadata(
             name=name,
-            mime_type=self._settings.mime_type,
+            mime_type=self._settings.mime_type_folder,
             parents=[parent_id],
         )
         folder = (
@@ -174,3 +180,35 @@ class GoogleDriveApi:
                 context=str(save_validation_errors(error=err)),
             )
             raise PydanticValidationError from err
+
+    def get_folder_contents(self, folder_id: str, page_size: int = 1000) -> FolderContentPage:
+        contents = (
+            self._drive_resource.files()
+            .list(
+                q=f"'{folder_id}' in parents and trashed = false",
+                pageSize=page_size,
+                fields=Field.FOLDER_CONTENTS.value,
+                supportsAllDrives=True,
+                includeItemsFromAllDrives=True,
+            )
+            .execute()
+        )
+        try:
+            files = [
+                FolderContent(**content)
+                for content in contents.get(
+                    self.FILES,
+                    [],
+                )
+            ]
+        except ValidationError as err:
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=pydantic_validation_error,
+                context=str(save_validation_errors(error=err)),
+            )
+            raise PydanticValidationError from err
+        return FolderContentPage(
+            files=files,
+            next_page_token=contents.get(FieldFolderContent.NPT.value),
+        )

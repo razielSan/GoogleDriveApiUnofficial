@@ -6,6 +6,7 @@ from google_drive.application.protocol import (
     GoogleDriveApiProtocol,
     GoogleDriveServiceAbstract,
 )
+from google_drive.dto.google_drive import FolderContentPage
 
 
 class GoogleDriveService(GoogleDriveServiceAbstract):
@@ -76,3 +77,8 @@ class GoogleDriveService(GoogleDriveServiceAbstract):
             parents=folder.parents,
             parent_name=parent_name,
         )
+
+    @error_handling
+    def get_folder_contents(self, folder_id: str) -> FolderContentPage:
+        folders = self._api_client.get_folder_contents(folder_id=folder_id)
+        return folders
