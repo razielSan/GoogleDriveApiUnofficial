@@ -7,7 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 
 class FieldFolderContent(str, Enum):
-    NEXT_PAGE_TOKEN = "nextPageToken"
+    NPT = "nextPageToken"
 
 
 class FolderContent(BaseModel):

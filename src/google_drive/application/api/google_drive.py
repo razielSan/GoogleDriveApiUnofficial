@@ -210,5 +210,5 @@ class GoogleDriveApi:
             raise PydanticValidationError from err
         return FolderContentPage(
             files=files,
-            next_page_token=contents.get(FieldFolderContent.NEXT_PAGE_TOKEN.value),
+            next_page_token=contents.get(FieldFolderContent.NPT.value),
         )
