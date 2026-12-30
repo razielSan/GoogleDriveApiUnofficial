@@ -136,7 +136,7 @@ class BeaupyConsoleAdapter:
 
         table.add_column("Folder", style="cyan")
         table.add_column("Parent", style="green")
-        table.add_column("ID", style="dim")
+        table.add_column("ID", style="red", no_wrap=True)
         table.add_column("Link", style="blue")
 
         for folder in folders:
@@ -193,7 +193,7 @@ class BeaupyConsoleAdapter:
     def display_folder_contents(
         self,
         folders: FolderContentPage,
-        title: str = "Current Folder\n\nFirst Page",
+        title: str = "First Page",
         limit: int = 10,
         empty_value: str = "-",
     ) -> None:
@@ -204,7 +204,7 @@ class BeaupyConsoleAdapter:
         table.add_column("Name", style="cyan")
         table.add_column("Type", style="green")
         table.add_column("Size", style="dim")
-        table.add_column("ID", style="blue")
+        table.add_column("ID", style="red", no_wrap=True)
         for content in folders.files[0:limit]:
             type_folder = (
                 "folder"

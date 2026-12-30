@@ -29,6 +29,13 @@ gd_file_not_writable_error_log_result = ExceptionLogResult(
     log_level=logging.INFO
 )
 
+gd_object_not_found_error_log_result = ExceptionLogResult(
+    code=GoogleDriveErrorCode.GD_006.value,
+    message='The requested object was not found',
+    reason="notFound",
+    log_level=logging.INFO
+)
+
 handler_not_found_error_log_result = ExceptionLogResult(
     code=PresentationErrorCode.P_001.value,
     message="Handler was not found",
@@ -54,7 +61,7 @@ adapter_type_error_log_result = ExceptionLogResult(
     message="An unexpected data type was received",
 )
 
-pydantic_validation_error = ExceptionLogResult(
+pydantic_validation_error_log_result = ExceptionLogResult(
     code=PresentationErrorCode.P_006.value,
     message="Google Drive response validation failed",
 )

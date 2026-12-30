@@ -19,6 +19,7 @@ from google_drive.domain.exception import (
     GoogleDriveConnectionError,
     GoogleDriveError,
     GoogleDriveFileNotWritableError,
+    GoogleDriveObjectNotFoundError,
 )
 from google_drive.presentation.exception import (
     ChoicesEmptyError,
@@ -38,6 +39,7 @@ from google_drive.presentation.dto.exception import (
     adapter_type_error,
     pydantic_validation_error,
     gd_file_not_writable_error,
+    gd_object_not_found_error,
 )
 from google_drive.presentation.dto.exception import handler_not_found_error
 from google_drive.presentation.handler import create_folder, action_folder
@@ -113,6 +115,7 @@ def test_exception_get_folder_name_and_exit(
         (AdapterTypeError(), adapter_type_error),
         (PydanticValidationError(), pydantic_validation_error),
         (GoogleDriveFileNotWritableError(), gd_file_not_writable_error),
+        (GoogleDriveObjectNotFoundError(), gd_object_not_found_error),
     ],
 )
 def test_exception_get_folder_name_and_return_main_menu(
@@ -401,6 +404,7 @@ def test_exception_by_action_handler_and_retry(
         (AdapterTypeError(), adapter_type_error),
         (PydanticValidationError(), pydantic_validation_error),
         (GoogleDriveFileNotWritableError(), gd_file_not_writable_error),
+        (GoogleDriveObjectNotFoundError(), gd_object_not_found_error),
     ],
 )
 def test_exception_by_second_try_cycle(

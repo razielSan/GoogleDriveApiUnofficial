@@ -6,7 +6,7 @@ from google_drive.application.protocol import (
     GoogleDriveApiProtocol,
     GoogleDriveServiceAbstract,
 )
-from google_drive.dto.google_drive import FolderContentPage
+from google_drive.dto.google_drive import FolderContentPage, DriveObjectMetadata
 
 
 class GoogleDriveService(GoogleDriveServiceAbstract):
@@ -82,3 +82,10 @@ class GoogleDriveService(GoogleDriveServiceAbstract):
     def get_folder_contents(self, folder_id: str) -> FolderContentPage:
         folders = self._api_client.get_folder_contents(folder_id=folder_id)
         return folders
+
+    @error_handling
+    def get_object_metadata(self, object_id: str) -> DriveObjectMetadata:
+        metadata = self._api_client.get_drive_object_metadata(
+            object_id=object_id,
+        )
+        return metadata

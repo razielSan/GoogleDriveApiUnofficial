@@ -13,6 +13,7 @@ from google_drive.domain.exception import (
     GoogleDrivePermissionError,
     GoogleDriveConnectionError,
     GoogleDriveFileNotWritableError,
+    GoogleDriveObjectNotFoundError
 )
 from google_drive.infrastructure.logging.dto import (
     gd_api_error_log_result,
@@ -20,8 +21,12 @@ from google_drive.infrastructure.logging.dto import (
     gd_not_found_error_log_result,
     gd_permission_error_log_result,
     gd_file_not_writable_error_log_result,
+    gd_object_not_found_error_log_result,
 )
-from google_drive.infrastructure.logging.format import structure_log, write_a_message_to_the_log
+from google_drive.infrastructure.logging.format import (
+    structure_log,
+    write_a_message_to_the_log,
+)
 from google_drive.infrastructure.logging.context import save_context, save_headers
 from google_drive.infrastructure.logging.safety import sanitize_endpoint
 
@@ -53,31 +58,38 @@ def error_handling(func: Callable[P, R]) -> Callable[P, R]:
             )
 
             if err.status_code == 404:
+                if saved_context.reason == gd_object_not_found_error_log_result.reason:
+                    write_a_message_to_the_log(
+                        logger=logger,
+                        exception=gd_object_not_found_error_log_result,
+                        context=context_message,
+                    )
+                    raise GoogleDriveObjectNotFoundError from err
                 write_a_message_to_the_log(
                     logger=logger,
                     exception=gd_not_found_error_log_result,
-                    context=context_message
+                    context=context_message,
                 )
                 raise GoogleDriveNotFoundError from err
 
             if err.status_code == 403:
-                if saved_context.reason ==  gd_file_not_writable_error_log_result.reason:
+                if saved_context.reason == gd_file_not_writable_error_log_result.reason:
                     write_a_message_to_the_log(
                         logger=logger,
                         exception=gd_file_not_writable_error_log_result,
                         context=context_message,
                     )
-                    raise GoogleDriveFileNotWritableError from err  
+                    raise GoogleDriveFileNotWritableError from err
                 write_a_message_to_the_log(
                     logger=logger,
                     exception=gd_permission_error_log_result,
-                    context=context_message
-                )             
+                    context=context_message,
+                )
                 raise GoogleDrivePermissionError from err
             write_a_message_to_the_log(
                 logger=logger,
                 exception=gd_api_error_log_result,
-                context=context_message
+                context=context_message,
             )
             raise GoogleDriveApiError from err
 

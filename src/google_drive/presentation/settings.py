@@ -110,6 +110,7 @@ action_folder_scenario = ScenarioSelect(
     MESSAGE="Action folder",
     CHOICES=(
         FolderActionId.SHOW_CONTENT_FOLDER.value,
+        FolderActionId.CHECK_CONTENT.value,
         FolderActionId.CREATE_FOLDER.value,
         FolderActionId.ADD_CONTENT.value,
         FolderActionId.RENAME_FOLDER.value,
@@ -143,6 +144,12 @@ delete_folder_scenario = ScenarioEnter(
 
 show_content_folder_scenario = ScenarioShow(
     MESSAGE="the contents of the folder",
+    COLOR="#FFFFFF",
+    SEPARATOR="-" * 10,
+)
+
+check_content_scenario = ScenarioShow(
+    MESSAGE="Enter the ID of the required object",
     COLOR="#FFFFFF",
     SEPARATOR="-" * 10,
 )
