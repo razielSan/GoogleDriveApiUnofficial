@@ -12,12 +12,13 @@ from google_drive.dto.google_drive import (
     FolderContent,
     FolderContentPage,
     FieldFolderContent,
+    DriveObjectMetadata,
 )
 from google_drive.dto.google_drive import FileMetadata
 from google_drive.infrastructure.protocol import GoogleDriveResourceProtocol
 from google_drive.presentation.exception import PydanticValidationError
 from google_drive.infrastructure.logging.safety import save_validation_errors
-from google_drive.infrastructure.logging.dto import pydantic_validation_error
+from google_drive.infrastructure.logging.dto import pydantic_validation_error_log_result
 from google_drive.application.api.settings import GoogleDriveApiSettings
 from google_drive.infrastructure.logging.format import write_a_message_to_the_log
 
@@ -58,7 +59,7 @@ class GoogleDriveApi:
             except ValidationError as err:
                 write_a_message_to_the_log(
                     logger=self._logger,
-                    exception=pydantic_validation_error,
+                    exception=pydantic_validation_error_log_result,
                     context=str(save_validation_errors(error=err)),
                 )
             else:
@@ -105,7 +106,7 @@ class GoogleDriveApi:
             except ValidationError as err:
                 write_a_message_to_the_log(
                     logger=self._logger,
-                    exception=pydantic_validation_error,
+                    exception=pydantic_validation_error_log_result,
                     context=str(save_validation_errors(error=err)),
                 )
             else:
@@ -131,7 +132,7 @@ class GoogleDriveApi:
         except ValidationError as err:
             write_a_message_to_the_log(
                 logger=self._logger,
-                exception=pydantic_validation_error,
+                exception=pydantic_validation_error_log_result,
                 context=str(save_validation_errors(error=err)),
             )
             raise PydanticValidationError from err
@@ -151,7 +152,7 @@ class GoogleDriveApi:
         except ValidationError as err:
             write_a_message_to_the_log(
                 logger=self._logger,
-                exception=pydantic_validation_error,
+                exception=pydantic_validation_error_log_result,
                 context=str(save_validation_errors(error=err)),
             )
             raise PydanticValidationError from err
@@ -176,12 +177,14 @@ class GoogleDriveApi:
         except ValidationError as err:
             write_a_message_to_the_log(
                 logger=self._logger,
-                exception=pydantic_validation_error,
+                exception=pydantic_validation_error_log_result,
                 context=str(save_validation_errors(error=err)),
             )
             raise PydanticValidationError from err
 
-    def get_folder_contents(self, folder_id: str, page_size: int = 1000) -> FolderContentPage:
+    def get_folder_contents(
+        self, folder_id: str, page_size: int = 1000
+    ) -> FolderContentPage:
         contents = (
             self._drive_resource.files()
             .list(
@@ -204,7 +207,7 @@ class GoogleDriveApi:
         except ValidationError as err:
             write_a_message_to_the_log(
                 logger=self._logger,
-                exception=pydantic_validation_error,
+                exception=pydantic_validation_error_log_result,
                 context=str(save_validation_errors(error=err)),
             )
             raise PydanticValidationError from err
@@ -212,3 +215,19 @@ class GoogleDriveApi:
             files=files,
             next_page_token=contents.get(FieldFolderContent.NPT.value),
         )
+
+    def get_drive_object_metadata(self, object_id: str) -> DriveObjectMetadata:
+        content = (
+            self._drive_resource.files()
+            .get(fileId=object_id, fields=Field.DRIVE_OBJECT_CONTENTS.value)
+            .execute(num_retries=3)
+        )
+        try:
+            return DriveObjectMetadata(**content)
+        except ValidationError as err:
+            write_a_message_to_the_log(
+                logger=self._logger,
+                exception=pydantic_validation_error_log_result,
+                context=str(save_validation_errors(error=err)),
+            )
+            raise PydanticValidationError from err

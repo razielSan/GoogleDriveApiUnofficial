@@ -7,11 +7,17 @@ from google_drive.presentation.settings import (
     rename_folder_scenario,
     delete_folder_scenario,
     show_content_folder_scenario,
+    check_content_scenario,
 )
+from google_drive.domain.exception import GoogleDriveObjectNotFoundError
+from google_drive.presentation.dto.exception import gd_object_not_found_error
 
 from google_drive.dto.google_drive import Folder
 from google_drive.presentation.event import FolderActionId
-from google_drive.presentation.utils.show import show_information_about_the_amount_of_content
+from google_drive.presentation.utils.show import (
+    show_information_about_the_amount_of_content,
+    show_metadata_object,
+)
 
 
 def action_folder(
@@ -186,19 +192,40 @@ def show_content_folder(
     service: GoogleDriveServiceAbstract,
     console_adapter: ConsoleAdapterProtocol,
 ) -> ActionResult:
+    console_adapter.console_print(
+        message=show_content_folder_scenario.MESSAGE,
+        color=show_content_folder_scenario.COLOR,
+    )
+
+    folders = service.get_folder_contents(folder_id=folder.id)
+    console_adapter.display_folder_contents(folders=folders)
+    console_adapter.console_print(
+        message=show_information_about_the_amount_of_content(folders=folders)
+    )
+    return ActionResult(folder=folder, next_action=FolderActionId.ACTION_FOLDER.value)
+
+
+def check_content(
+    folder: Folder,
+    service: GoogleDriveServiceAbstract,
+    console_adapter: ConsoleAdapterProtocol,
+) -> ActionResult:
     console_adapter.display(
         title="Current Folder",
         folders=[folder],
-        message_next_display=show_content_folder_scenario.MESSAGE,
-        color_message=show_content_folder_scenario.COLOR,
+        message_next_display=check_content_scenario.SEPARATOR,
+        color_message=check_content_scenario.COLOR,
     )
-    folders = service.get_folder_contents(folder_id=folder.id)
-    console_adapter.display_folder_contents(
-        folders=folders
+    content_id = console_adapter.enter_text(
+        message=check_content_scenario.MESSAGE,
+        color=check_content_scenario.COLOR,
     )
-    console_adapter.console_print(
-        message=show_information_about_the_amount_of_content(
-            folders=folders
+    try:
+        metadata = service.get_object_metadata(object_id=content_id)
+        console_adapter.console_print(message=show_metadata_object(metadata=metadata))
+    except GoogleDriveObjectNotFoundError:
+        console_adapter.console_print(
+            message=gd_object_not_found_error.message,
+            color=gd_object_not_found_error.color,
         )
-    )
     return ActionResult(folder=folder, next_action=FolderActionId.ACTION_FOLDER.value)

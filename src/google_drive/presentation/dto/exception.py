@@ -60,3 +60,8 @@ pydantic_validation_error = ExceptionResult(
 gd_file_not_writable_error = ExceptionResult(
     message="This object is protected from changes"
 )
+
+gd_object_not_found_error = ExceptionResult(
+    message="Object not found. Check the ID and try again.",
+    escape=False,
+)

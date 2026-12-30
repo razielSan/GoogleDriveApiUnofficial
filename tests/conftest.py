@@ -10,7 +10,7 @@ from pytest_mock import MockerFixture
 from google_drive.dto.google_drive import Folder
 from google_drive.presentation.user.adapter import BeaupyConsoleAdapter
 from google_drive.presentation.protocol import ConsoleAdapterProtocol
-from google_drive.application.protocol import GoogleDriveApiProtocol
+from google_drive.application.protocol import GoogleDriveApiProtocol, GoogleDriveServiceAbstract
 from google_drive.application.api.google_drive import GoogleDriveApi
 from google_drive.presentation.user.settings import adapter_settings
 from google_drive.application.api.settings import api_settings
@@ -59,6 +59,26 @@ def mock_api_client(
         GoogleDriveApiProtocol,
         instance=True,
     )
+
+@pytest.fixture
+def mock_adapter(
+    mocker: MockerFixture,
+) -> ConsoleAdapterProtocol:
+    return mocker.create_autospec(
+        ConsoleAdapterProtocol,
+        instance=True,
+    )
+
+@pytest.fixture
+def mock_service(
+    mocker: MockerFixture,
+) -> GoogleDriveServiceAbstract:
+    return mocker.create_autospec(
+        GoogleDriveServiceAbstract,
+        instance=True,
+    )
+
+
 
 
 @pytest.fixture

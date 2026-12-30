@@ -17,11 +17,15 @@ class GoogleDriveNotFoundError(GoogleDriveError):
     pass
 
 
+class GoogleDriveObjectNotFoundError(GoogleDriveError):
+    """Raised when a requested Drive object does not exist."""
+
 class GoogleDrivePermissionError(GoogleDriveError):
     pass
 
 class GoogleDriveFileNotWritableError(GoogleDriveError):
     """The Google Drive file cannot be modified."""
+
 
 
 class GoogleDriveErrorCode(str, Enum):
@@ -30,3 +34,4 @@ class GoogleDriveErrorCode(str, Enum):
     GD_003 = f"GD_003_{GoogleDriveNotFoundError.__name__}"
     GD_004 = f"GD_004_{GoogleDrivePermissionError.__name__}"
     GD_005 = f"GD_005_{GoogleDriveFileNotWritableError.__name__}"
+    GD_006 = f"GD_006_{GoogleDriveObjectNotFoundError.__name__}"

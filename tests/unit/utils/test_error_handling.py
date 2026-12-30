@@ -15,6 +15,7 @@ from google_drive.domain.exception import (
     GoogleDriveConnectionError,
     GoogleDriveError,
     GoogleDriveFileNotWritableError,
+    GoogleDriveObjectNotFoundError
 )
 from google_drive.infrastructure.logging.dto import (
     gd_not_found_error_log_result,
@@ -22,6 +23,7 @@ from google_drive.infrastructure.logging.dto import (
     gd_api_error_log_result,
     gd_connection_error_log_result,
     gd_file_not_writable_error_log_result,
+    gd_object_not_found_error_log_result,
 )
 from google_drive.dto.google_drive import ExceptionLogResult
 from google_drive.application.api.settings import api_settings
@@ -45,6 +47,7 @@ def test_error_handling_success() -> None:
     "status_code, expected_exception, error_result",
     [
         (404, GoogleDriveNotFoundError, gd_not_found_error_log_result),
+        (404, GoogleDriveObjectNotFoundError, gd_object_not_found_error_log_result),
         (403, GoogleDrivePermissionError, gd_permission_error_log_result),
         (403, GoogleDriveFileNotWritableError, gd_file_not_writable_error_log_result),
         (400, GoogleDriveApiError, gd_api_error_log_result),

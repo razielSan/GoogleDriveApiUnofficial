@@ -8,6 +8,7 @@ from google_drive.presentation.handler.action import (
     rename_folder,
     delete_folder,
     show_content_folder,
+    check_content,
 )
 
 
@@ -19,6 +20,7 @@ ACTION_HANDLER = {
     FolderActionId.RENAME_FOLDER.value: rename_folder,
     FolderActionId.DELETE_FOLDER.value: delete_folder,
     FolderActionId.SHOW_CONTENT_FOLDER.value: show_content_folder,
+    FolderActionId.CHECK_CONTENT.value: check_content,
 }
 
 
